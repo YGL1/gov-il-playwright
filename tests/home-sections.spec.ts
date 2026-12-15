@@ -15,6 +15,7 @@ test.describe('gov.il home page - sections', () => {
   });
 
   test('stats: each number is positive and has a label', async ({ homePage: home }) => {
+    await expect(home.stats.values.first()).toBeVisible(); // renders late (count() doesn't wait)
     expect(await home.stats.values.count(), 'stats strip is shown').toBeGreaterThan(0);
     for (const value of await home.stats.values.all()) {
       // Values change: check shape, not content.
@@ -44,6 +45,7 @@ test.describe('gov.il home page - sections', () => {
   test('life events: every card has a title and a real link', async ({ homePage: home }) => {
     // Visible cards only (hidden ones aren't in the accessibility tree).
     const links = home.lifeEvents.cards;
+    await expect(links.first()).toBeVisible(); // renders late (count() doesn't wait)
     expect(await links.count()).toBeGreaterThan(0);
     for (const link of await links.all()) {
       const href = await link.getAttribute('href');

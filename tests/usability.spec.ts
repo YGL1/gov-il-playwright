@@ -43,7 +43,7 @@ test.describe('gov.il - usability', () => {
     await chip.click();
     // The chip text lands in the search box, or we go to the results page.
     await expect
-      .poll(async () => page.url().includes('Search') || (await homePage.searchInput.inputValue()).includes(question.slice(0, 10)))
+      .poll(async () => /search/i.test(page.url()) || (await homePage.searchInput.inputValue()).includes(question.slice(0, 10)))
       .toBeTruthy();
   });
 

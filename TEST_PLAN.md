@@ -1,6 +1,6 @@
 # Test plan
 
-What each test is meant to verify (26 tests, 5 files). Multi-step tests also show their flow.
+What each test is meant to verify (28 tests, 5 files). Multi-step tests also show their flow.
 Content that changes over time (news, stat numbers, suggested questions, footer link lists) is checked by structure, never by exact text.
 
 ## `tests/usability.spec.ts` - general usability (8)
@@ -44,15 +44,18 @@ Flow: `gov.il` -> `my.gov.il` -> `login.gov.il`. Nothing is typed anywhere.
 | login entry *(smoke)* | The header has a login link that points to `my.gov.il` |
 | login flow | Flow: click the login link -> the personal-area page opens with its heading and an enabled "identify and enter" button -> click it. The browser reaches `login.gov.il` and the page title is the identification system's. The test stops here |
 
-## `tests/identification.spec.ts` - identification page, look only (3)
-The page (`login.gov.il`) is reached once per file through the three pages above, with long timeouts because it is slow. Nothing is typed or submitted.
+## `tests/identification.spec.ts` - identification page, look only (5)
+The page (`login.gov.il`) is reached once per file through the three pages above, with long timeouts because it is slow. Fields are typed into for validation only; nothing is submitted.
 
 | Test | Verifies |
 |---|---|
 | password form *(smoke)* | The ID field is required, the password field is masked (`type=password`), and the submit button is **disabled while the form is empty** |
+| ID field digits only | Letters and symbols are not accepted in the ID field (typed, nothing submitted) |
+| submit enabling | With a password, the submit button is enabled only for a 9-digit ID, and goes back to disabled when a digit is deleted |
 | alternative methods | Quick login, biometric ID and smart card are offered |
 | registration and recovery | The registration button and the forgot-password link are offered |
 
 ## Not covered, on purpose
-- A successful login or wrong-credentials scenario: it needs a real identity and an SMS / OTP code.
+- A successful login: it needs a real identity and an SMS / OTP code.
+- Wrong credentials: written as a skipped test (`test.fixme` in `identification.spec.ts`), because it sends fake values to the real login system.
 - Following every footer or news link: that would be many requests to a live site that blocks automated traffic.

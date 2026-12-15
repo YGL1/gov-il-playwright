@@ -11,9 +11,18 @@ export async function isBlockedBySite(page: Page): Promise<boolean> {
   }
 }
 
-/** Throws a clear error if the site blocked us, otherwise does nothing. For use in beforeAll, where afterEach does not run. */
-export async function throwIfBlocked(page: Page): Promise<void> {
+function markBlocked(testInfo: TestInfo): void {
+  testInfo.annotations.push({
+    type: 'blocked-by-site',
+    description: 'gov.il served its "you have been blocked" page. Site-side block, not a test or code failure.',
+  });
+  console.warn(`\n⚠ BLOCKED BY SITE: "${testInfo.title}" failed because gov.il blocked automated access.\n`);
+}
+
+/** Throws a clear error (and tags the report) if the site blocked us. For use in beforeAll, where afterEach does not run. */
+export async function throwIfBlocked(page: Page, testInfo: TestInfo): Promise<void> {
   if (await isBlockedBySite(page)) {
+    markBlocked(testInfo);
     throw new Error('BLOCKED BY SITE: gov.il bot protection (block page / CAPTCHA). Not a test or code failure.');
   }
 }
@@ -21,11 +30,5 @@ export async function throwIfBlocked(page: Page): Promise<void> {
 /** Marks a failed test in the report when the cause was the site blocking us (it still fails). */
 export async function annotateIfBlocked(page: Page, testInfo: TestInfo): Promise<void> {
   if (testInfo.status === testInfo.expectedStatus) return;
-  if (await isBlockedBySite(page)) {
-    testInfo.annotations.push({
-      type: 'blocked-by-site',
-      description: 'gov.il served its "you have been blocked" page. Site-side block, not a test or code failure.',
-    });
-    console.warn(`\n⚠ BLOCKED BY SITE: "${testInfo.title}" failed because gov.il blocked automated access.\n`);
-  }
+  if (await isBlockedBySite(page)) markBlocked(testInfo);
 }

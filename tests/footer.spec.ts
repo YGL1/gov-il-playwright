@@ -33,6 +33,7 @@ test.describe('gov.il home page - footer', () => {
   });
 
   test('social links: each has a title; empty hrefs are reported', async ({ homePage: home }) => {
+    await expect(home.footer.socialLinks.first()).toBeAttached({ timeout: 30_000 }); // footer renders late
     expect(await home.footer.socialLinks.count(), 'social links').toBeGreaterThan(0);
     const empty: string[] = [];
     for (const link of await home.footer.socialLinks.all()) {

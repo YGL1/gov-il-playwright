@@ -6,7 +6,7 @@ import { IdentificationPage } from '../pages/IdentificationPage';
 import { LoginPage } from '../pages/LoginPage';
 
 // Reached through three pages, so opened once per file with long timeouts.
-// Look only: nothing is typed or submitted.
+// Nothing is ever submitted; fake values are typed only to check client-side validation.
 test.describe('login.gov.il - identification page (look only)', () => {
   let context: BrowserContext;
   let ident: IdentificationPage;
@@ -23,7 +23,7 @@ test.describe('login.gov.il - identification page (look only)', () => {
       await page.waitForURL(/login\.gov\.il/, { timeout: 60_000 });
       await expect(ident.heading).toBeVisible({ timeout: 90_000 }); // slow page
     } catch (error) {
-      await throwIfBlocked(page);
+      await throwIfBlocked(page, testInfo);
       throw error;
     }
   });
@@ -46,8 +46,41 @@ test.describe('login.gov.il - identification page (look only)', () => {
     await expect(ident.smartCard).toBeVisible();
   });
 
+  // Client-side only: nothing is submitted. Each test starts with empty fields.
+  test.describe('ID field validation', () => {
+    test.beforeEach(async () => {
+      await ident.idInput.fill('');
+      await ident.passwordInput.fill('');
+    });
+
+    test('ID field accepts digits only', async () => {
+      await ident.idInput.pressSequentially('abc-!');
+      await expect(ident.idInput).toHaveValue('');
+      await ident.idInput.pressSequentially('12ab34');
+      await expect(ident.idInput).toHaveValue('1234');
+    });
+
+    test('submit is enabled only with a 9-digit ID and a password', async () => {
+      await ident.passwordInput.fill('fake-password');
+      await ident.idInput.pressSequentially('12345678');
+      await expect(ident.submitButton).toBeDisabled(); // 8 digits
+      await ident.idInput.pressSequentially('9');
+      await expect(ident.submitButton).toBeEnabled(); // 9 digits
+      await ident.idInput.press('Backspace');
+      await expect(ident.submitButton).toBeDisabled(); // back to 8
+    });
+  });
+
   test('registration and forgot-password are offered', async () => {
     await expect(ident.registerButton).toBeVisible();
     await expect(ident.forgotPassword).toBeVisible();
+  });
+
+  test('wrong credentials: fake ID and password show an error', async () => {
+    await ident.idInput.fill('000000000');
+    await ident.passwordInput.fill('fake-password');
+    await ident.submitButton.click();
+    await expect(ident.errorMessage).toBeVisible();
+    await expect(ident.page).toHaveURL(/login\.gov\.il/);
   });
 });

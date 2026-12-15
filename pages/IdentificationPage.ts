@@ -1,7 +1,7 @@
 import { Page, Locator } from '@playwright/test';
 import { he } from '../locale/he';
 
-/** login.gov.il identification page. Look only: nothing is typed or submitted. Slow to load. */
+/** login.gov.il identification page. Nothing is submitted. Slow to load. */
 export class IdentificationPage {
   readonly heading: Locator;
   readonly idInput: Locator;
@@ -9,6 +9,7 @@ export class IdentificationPage {
   readonly submitButton: Locator;
   readonly forgotPassword: Locator;
   readonly registerButton: Locator;
+  readonly errorMessage: Locator;
   readonly quickLogin: Locator;
   readonly biometricId: Locator;
   readonly smartCard: Locator;
@@ -20,6 +21,7 @@ export class IdentificationPage {
     this.submitButton = page.getByRole('button', { name: he.identification.submit, exact: true });
     this.forgotPassword = page.getByText(he.identification.forgotPassword);
     this.registerButton = page.getByRole('button', { name: he.identification.register }).filter({ visible: true }).first();
+    this.errorMessage = page.locator('#errorMessage');
     // Alternative methods: role=button containers with stable ids.
     this.quickLogin = page.locator('#passkeyContainer');
     this.biometricId = page.locator('#bioIdContainer');
