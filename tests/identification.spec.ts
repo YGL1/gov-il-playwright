@@ -1,6 +1,7 @@
 import { BrowserContext } from '@playwright/test';
 import { test, expect } from '../fixtures';
 import { openSharedHome, attachScreenshotOnFailure } from '../fixtures/sharedHome';
+import { throwIfBlocked } from '../fixtures/blocked';
 import { IdentificationPage } from '../pages/IdentificationPage';
 import { LoginPage } from '../pages/LoginPage';
 
@@ -15,11 +16,16 @@ test.describe('login.gov.il - identification page (look only)', () => {
     const opened = await openSharedHome(browser, testInfo);
     context = opened.context;
     const page = opened.home.page;
-    await opened.home.header.loginLink.click();
-    await new LoginPage(page).startIdentification();
-    await page.waitForURL(/login\.gov\.il/, { timeout: 60_000 });
     ident = new IdentificationPage(page);
-    await expect(ident.heading).toBeVisible({ timeout: 90_000 }); // slow page
+    try {
+      await opened.home.header.loginLink.click();
+      await new LoginPage(page).startIdentification();
+      await page.waitForURL(/login\.gov\.il/, { timeout: 60_000 });
+      await expect(ident.heading).toBeVisible({ timeout: 90_000 }); // slow page
+    } catch (error) {
+      await throwIfBlocked(page);
+      throw error;
+    }
   });
   test.afterEach(async ({}, testInfo) => attachScreenshotOnFailure(ident.page, testInfo));
   test.afterAll(async () => context?.close());
