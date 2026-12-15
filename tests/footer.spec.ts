@@ -16,6 +16,7 @@ test.describe('gov.il home page - footer', () => {
   test.afterAll(async () => context.close());
 
   test('footer has titled link columns', async () => {
+    await expect(home.footer.columnHeadings.first()).toBeAttached({ timeout: 30_000 }); // footer renders after the splash screen
     expect(await home.footer.columnHeadings.count(), 'footer column headings').toBeGreaterThan(1);
     for (const heading of await home.footer.columnHeadings.all()) {
       await expect(heading).not.toBeEmpty();

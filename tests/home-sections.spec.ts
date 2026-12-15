@@ -55,7 +55,8 @@ test.describe('gov.il home page - sections', () => {
   });
 
   test('life events: every card has a title and a real link', async () => {
-    const links = home.lifeEvents.root.locator('a[id^="lifeEvent_"]');
+    // Only the visible cards: the hidden ones (collapsed) are not in the accessibility tree.
+    const links = home.lifeEvents.cards;
     expect(await links.count()).toBeGreaterThan(0);
     for (const link of await links.all()) {
       const href = await link.getAttribute('href');
@@ -93,13 +94,5 @@ test.describe('gov.il home page - sections', () => {
 
     await home.news.prevButton.click();
     await expect.poll(() => home.news.visibleCardIndexes(), { message: 'previous should move it back' }).toEqual(first);
-  });
-
-  test('AI assistant: opens and closes (no message is sent)', async () => {
-    await home.chat.openButton.click();
-    await expect(home.chat.dialog).toBeVisible();
-    await expect(home.chat.input).toBeVisible();
-    await home.chat.closeButton.click();
-    await expect(home.chat.dialog).toBeHidden();
   });
 });

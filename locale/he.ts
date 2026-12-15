@@ -25,8 +25,6 @@ export const he = {
     lifeEventsShowLess: 'הצג פחות',
     newsNext: 'הבא',
     newsPrev: 'הקודם',
-    chatOpen: 'עוזר ה-AI הממשלתי',
-    chatClose: /סגירת צ.אט/,
   },
   footer: {
     backToTop: 'חזרה לראש הדף',

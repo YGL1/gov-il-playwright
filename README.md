@@ -18,11 +18,11 @@ npx playwright show-report            # HTML report (traces / screenshots / vide
 npm run typecheck
 ```
 
-## What is tested (30 tests)
+## What is tested (29 tests)
 | File | Covers |
 |---|---|
 | `tests/usability.spec.ts` (9) | Page load, navigation, language menu, search (navigation, results, nonsense term), suggested questions, header links, accessibility basics (`lang`, `dir`, skip link, `main`) |
-| `tests/home-sections.spec.ts` (8) | Hero search box and suggested questions, stats strip, life-events grid (show more / less), important updates, news carousel (content and next / previous), AI assistant open / close |
+| `tests/home-sections.spec.ts` (7) | Hero search box and suggested questions, stats strip, life-events grid (show more / less), important updates, news carousel (content and next / previous) |
 | `tests/footer.spec.ts` (6) | Footer columns and links, `href` sanity, accessibility statement link, safe `target="_blank"` links, social links, back-to-top |
 | `tests/login.spec.ts` (3) | Login entry in the header, personal-area landing page, redirect to the government identification system |
 | `tests/identification.spec.ts` (4) | The identification page itself (login.gov.il), look only: heading, ID + masked password fields, submit disabled while the form is empty, alternative methods (quick login, biometric ID, smart card), registration and forgot-password |
@@ -31,7 +31,7 @@ npm run typecheck
 | Path | What |
 |---|---|
 | `pages/HomePage.ts` | Home page: composes the components below and owns the search box |
-| `pages/components/` | One class per home page section: header, footer, stats, news carousel, important updates, life events, suggested questions, AI assistant |
+| `pages/components/` | One class per home page section: header, footer, stats, news carousel, important updates, life events, suggested questions |
 | `pages/SearchResultsPage.ts`, `pages/LoginPage.ts`, `pages/IdentificationPage.ts` | Search results, the personal-area landing page and the identification page |
 | `fixtures/index.ts` | Custom Playwright fixtures (`homePage`, `loginPage`, `searchResults`) and a `page` override that flags site-side blocking |
 | `fixtures/sharedHome.ts` | Opens the home page once per spec file (see decisions below) |

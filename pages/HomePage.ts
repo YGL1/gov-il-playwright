@@ -6,7 +6,6 @@ import { NewsCarousel } from './components/NewsCarousel';
 import { ImportantUpdates } from './components/ImportantUpdates';
 import { LifeEvents } from './components/LifeEvents';
 import { PopularQuestions } from './components/PopularQuestions';
-import { ChatWidget } from './components/ChatWidget';
 import { he } from '../locale/he';
 
 /**
@@ -21,7 +20,6 @@ export class HomePage {
   readonly updates: ImportantUpdates;
   readonly lifeEvents: LifeEvents;
   readonly popularQuestions: PopularQuestions;
-  readonly chat: ChatWidget;
   readonly main: Locator;
   readonly searchInput: Locator;
 
@@ -33,7 +31,6 @@ export class HomePage {
     this.updates = new ImportantUpdates(page);
     this.lifeEvents = new LifeEvents(page);
     this.popularQuestions = new PopularQuestions(page);
-    this.chat = new ChatWidget(page);
     this.main = page.getByRole('main');
     this.searchInput = page.getByRole('combobox', { name: he.home.searchBox });
   }
