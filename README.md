@@ -1,38 +1,55 @@
 # gov.il - Playwright automation (TypeScript)
 
-Home assignment: usability tests for gov.il and an automated login flow to the personal area.
+Home assignment: usability tests for gov.il and an automated flow into the personal-area login.
 
 ## Setup
 ```bash
 npm install
-npx playwright install chromium
 ```
+Tests run in the locally installed **Google Chrome** (`channel: 'chrome'`), so no browser download is needed.
+To use Playwright's bundled Chromium instead, run `npx playwright install chromium` and remove `channel` from `playwright.config.ts`.
 
 ## Run
 ```bash
-npx playwright test --headed   # recommended: gov.il may block headless browsers
-npx playwright test            # headless
-npx playwright show-report     # HTML report (traces/screenshots on failure)
+npx playwright test --headed          # recommended: gov.il may block headless browsers
+npx playwright test --grep @smoke     # 4 quick tests
+npx playwright test tests/footer.spec.ts
+npx playwright show-report            # HTML report (traces / screenshots / videos on failure)
+npm run typecheck
 ```
+
+## What is tested (26 tests)
+| File | Covers |
+|---|---|
+| `tests/usability.spec.ts` (9) | Page load, navigation, language menu, search (navigation, results, nonsense term), suggested questions, header links, accessibility basics (`lang`, `dir`, skip link, `main`) |
+| `tests/home-sections.spec.ts` (8) | Hero search box and suggested questions, stats strip, life-events grid (show more / less), important updates, news carousel (content and next / previous), AI assistant open / close |
+| `tests/footer.spec.ts` (6) | Footer columns and links, `href` sanity, accessibility statement link, safe `target="_blank"` links, social links, back-to-top |
+| `tests/login.spec.ts` (3) | Login entry in the header, personal-area landing page, redirect to the government identification system |
 
 ## Structure
 | Path | What |
 |---|---|
-| `pages/HomePage.ts` | Home page: header, search, navigation, login entry |
-| `pages/LoginPage.ts` | Login page: method selection, fields, error message |
-| `tests/usability.spec.ts` | Load, navigation, search (valid / nonsense), element sanity, language menu, accessibility basics |
-| `tests/login.spec.ts` | Login entry, invalid credentials, empty form validation |
+| `pages/HomePage.ts` | Home page: composes the components below and owns the search box |
+| `pages/components/` | One class per home page section: header, footer, stats, news carousel, important updates, life events, suggested questions, AI assistant |
+| `pages/SearchResultsPage.ts`, `pages/LoginPage.ts` | Search results and the personal-area landing page |
+| `fixtures/index.ts` | Custom Playwright fixtures (`homePage`, `loginPage`, `searchResults`) and a `page` override that flags site-side blocking |
+| `fixtures/sharedHome.ts` | Opens the home page once per spec file (see decisions below) |
+| `fixtures/blocked.ts` | Detects gov.il's "you have been blocked" page |
+| `locale/he.ts` | Every Hebrew UI text the tests rely on, in one place |
 
 ## Design decisions
-- **Page Object pattern** keeps selectors in one place.
-- **Role/text locators** (`getByRole`, `getByLabel`) instead of CSS classes, which change often on a large public site.
-- **Fake credentials only** (override with `FAKE_ID` / `FAKE_PASSWORD`). Real login needs a one-time SMS code, so the tests verify the entry flow and rejection of bad input rather than a successful login.
-- **1 worker, 1 retry**, with trace/screenshot/video kept on failure.
+- **Page Object + components**: locators and actions live in `pages/`, assertions in `tests/`. Each home page section is its own component.
+- **Fixtures** give each test a ready page object (dependency injection) instead of repeating `beforeEach` set-up.
+- **Role / accessible-name locators** (`getByRole`, ids where the site provides stable ones) instead of CSS classes.
+- **No hard-coded dynamic content**: news titles, stat numbers, suggested questions and footer link lists are checked by structure (exists, non-empty, positive number, valid `href`), never by exact text. UI labels the tests need are kept in `locale/he.ts`.
+- **Login stops before identification.** The flow is `gov.il` -> `my.gov.il` -> `login.gov.il`. The last page (ID + SMS / OTP) renders blank to automation, and a real login needs a real identity, so tests verify the flow up to that redirect and enter no credentials at all.
+- **Gentle with a live third-party site**: 1 worker, and the read-only section and footer specs share one page load per file (`fixtures/sharedHome.ts`) instead of reloading the site for every test. This trades some test isolation for far fewer requests; tests that click things restore the state afterwards.
+- **No CI for the browser tests**: GitHub runners are data-centre IPs outside Israel and gov.il blocks them, so the workflow only runs `npm run typecheck`.
 
 ## Known limitations
-- gov.il is a live third-party site; content and the login provider's UI can change, so selectors may need updating.
-- Bot protection may block headless runs: use `--headed`.
-- Successful login is intentionally not automated (OTP + real identity).
+- gov.il is a live third-party site: content and UI can change, so selectors may need updating.
+- **Bot protection**: gov.il blocks automated traffic after repeated runs and serves a "Sorry, you have been blocked" page (it happened during development, mostly on the search results page). A test that fails for this reason is tagged `blocked-by-site` in the report and prints a warning. Wait before re-running, use `--headed`, and prefer running one spec file at a time.
+- Successful login, wrong-credentials and empty-form scenarios are intentionally not automated (OTP + real identity, and the identification page is not reachable by automation).
 
 ## AI usage
-Written with Claude. I reviewed the code and verified the selectors against the live site.
+Written with Claude Code. Selectors were checked against the live site and against a saved copy of the home page's HTML.
