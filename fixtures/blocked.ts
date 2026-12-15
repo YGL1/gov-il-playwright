@@ -1,10 +1,11 @@
 import { Page, TestInfo } from '@playwright/test';
 
-/** True when gov.il's bot protection served its "Sorry, you have been blocked" page. */
+/** True when gov.il's bot protection served a block page or a CAPTCHA challenge ("you have been blocked", Radware). */
 export async function isBlockedBySite(page: Page): Promise<boolean> {
   try {
+    const title = await page.title();
     const text = await page.locator('body').innerText({ timeout: 2_000 });
-    return /you have been blocked|unable to access/i.test(text);
+    return /Radware|Captcha/i.test(title) || /you have been blocked|unable to access|think that you are a bot|solve this captcha/i.test(text);
   } catch {
     return false; // page closed or not readable: can't tell
   }
