@@ -8,17 +8,11 @@ test.describe('gov.il - personal area login flow', () => {
     await expect(homePage.header.loginLink).toHaveAttribute('href', /my\.gov\.il/);
   });
 
-  test('login entry opens the personal-area landing page', async ({ page, homePage, loginPage }) => {
+  test('login entry leads through the personal area to the identification system', async ({ page, homePage, loginPage }) => {
     await homePage.header.loginLink.click();
     await expect(page).toHaveURL(/my\.gov\.il/);
     await expect(loginPage.heading).toBeVisible();
-    await expect(loginPage.identifyButton).toBeVisible();
     await expect(loginPage.identifyButton).toBeEnabled();
-  });
-
-  test('"identify and enter" redirects to the government identification system', async ({ page, homePage, loginPage }) => {
-    await homePage.header.loginLink.click();
-    await expect(loginPage.identifyButton).toBeVisible();
     await loginPage.startIdentification();
     // Stop here: real SSO page.
     await expect(page).toHaveURL(/login\.gov\.il/, { timeout: 30_000 });

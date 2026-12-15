@@ -1,17 +1,16 @@
 # Test plan
 
-What each test is meant to verify (29 tests, 5 files). Multi-step tests also show their flow.
+What each test is meant to verify (26 tests, 5 files). Multi-step tests also show their flow.
 Content that changes over time (news, stat numbers, suggested questions, footer link lists) is checked by structure, never by exact text.
 
-## `tests/usability.spec.ts` - general usability (9)
+## `tests/usability.spec.ts` - general usability (8)
 | Test | Verifies |
 |---|---|
 | home page loads *(smoke)* | Title, URL, header, search box and footer are present |
 | navigation: government offices | Flow: home -> click "government offices" in the header. The offices page opens (`/departments`) and has a heading |
 | language menu | Opening the language menu offers English, linking to `/en/` |
-| search: navigation | Flow: type a term in the search box -> Enter. The URL becomes `/he/Search?query=<term>`. Independent of the results page |
-| search: known term *(smoke)* | Flow: search a common term. The results page shows a "results found" summary and a link containing the term |
-| search: nonsense term | A term with no matches still navigates to the search page, the page renders normally and shows no results summary |
+| search: known term *(smoke)* | Flow: search a common term. The URL becomes `/he/Search?query=<term>`, and the results page shows a "results found" summary and a link containing the term |
+| search: nonsense term | A term with no matches still navigates to the search page, the page renders normally |
 | suggested question | Flow: click the first suggested question. It either lands in the search box or opens the search results |
 | header links | The first visible header links are enabled and have a real `href` (not empty, not `#`) |
 | accessibility basics | `lang="he"`, `dir="rtl"`, the skip-to-content link and the `main` landmark exist |
@@ -37,21 +36,19 @@ Content that changes over time (news, stat numbers, suggested questions, footer 
 | social links | Every social link has an accessible title. Links with an empty `href` are reported as a finding, not failed |
 | back to top | The back-to-top button exists |
 
-## `tests/login.spec.ts` - personal-area entry flow (3)
+## `tests/login.spec.ts` - personal-area entry flow (2)
 Flow: `gov.il` -> `my.gov.il` -> `login.gov.il`. Nothing is typed anywhere.
 
 | Test | Verifies |
 |---|---|
 | login entry *(smoke)* | The header has a login link that points to `my.gov.il` |
-| landing page | Flow: click the login link. The personal-area page opens with its heading and an enabled "identify and enter" button |
-| redirect | Flow: click "identify and enter". The browser reaches `login.gov.il` and the page title is the identification system's. The test stops here |
+| login flow | Flow: click the login link -> the personal-area page opens with its heading and an enabled "identify and enter" button -> click it. The browser reaches `login.gov.il` and the page title is the identification system's. The test stops here |
 
-## `tests/identification.spec.ts` - identification page, look only (4)
+## `tests/identification.spec.ts` - identification page, look only (3)
 The page (`login.gov.il`) is reached once per file through the three pages above, with long timeouts because it is slow. Nothing is typed or submitted.
 
 | Test | Verifies |
 |---|---|
-| heading | The identification heading is shown |
 | password form *(smoke)* | The ID field is required, the password field is masked (`type=password`), and the submit button is **disabled while the form is empty** |
 | alternative methods | Quick login, biometric ID and smart card are offered |
 | registration and recovery | The registration button and the forgot-password link are offered |

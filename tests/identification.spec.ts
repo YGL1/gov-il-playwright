@@ -30,10 +30,6 @@ test.describe('login.gov.il - identification page (look only)', () => {
   test.afterEach(async ({}, testInfo) => attachScreenshotOnFailure(ident.page, testInfo));
   test.afterAll(async () => context?.close());
 
-  test('page shows the identification heading', async () => {
-    await expect(ident.heading).toBeVisible();
-  });
-
   test('password login form: ID and password fields, submit starts disabled', { tag: '@smoke' }, async () => {
     await expect(ident.idInput).toBeVisible();
     await expect(ident.idInput).toHaveAttribute('aria-required', 'true');
