@@ -42,6 +42,8 @@ export const he = {
     submit: 'כניסה',
     forgotPassword: 'שכחתי סיסמה',
     register: 'להרשמה',
+    idTooShort: /המספר קצר מדי/,
+    idInvalid: /מספר הזהות לא תקין/,
   },
   homeTitle: /gov|ממשלת|שירותים|ישראל/i,
 };

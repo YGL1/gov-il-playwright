@@ -8,7 +8,7 @@ test.describe('gov.il - personal area login flow', () => {
     await expect(homePage.header.loginLink).toHaveAttribute('href', /my\.gov\.il/);
   });
 
-  test('login entry leads through the personal area to the identification system', async ({ page, homePage, loginPage }) => {
+  test('login entry leads through the personal area to the identification system', { tag: '@site-protected' }, async ({ page, homePage, loginPage }) => {
     await homePage.header.loginLink.click();
     await expect(page).toHaveURL(/my\.gov\.il/);
     await expect(loginPage.heading).toBeVisible();
