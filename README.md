@@ -19,6 +19,8 @@ npm run typecheck
 ```
 
 ## What is tested (29 tests)
+Per-test details: see [TEST_PLAN.md](TEST_PLAN.md).
+
 | File | Covers |
 |---|---|
 | `tests/usability.spec.ts` (9) | Page load, navigation, language menu, search (navigation, results, nonsense term), suggested questions, header links, accessibility basics (`lang`, `dir`, skip link, `main`) |
