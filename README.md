@@ -20,7 +20,7 @@ npx playwright show-report     # HTML report (traces/screenshots on failure)
 |---|---|
 | `pages/HomePage.ts` | Home page: header, search, navigation, login entry |
 | `pages/LoginPage.ts` | Login page: method selection, fields, error message |
-| `tests/usability.spec.ts` | Load, navigation, search (valid / nonsense), element sanity, no JS errors |
+| `tests/usability.spec.ts` | Load, navigation, search (valid / nonsense), element sanity, language menu, accessibility basics |
 | `tests/login.spec.ts` | Login entry, invalid credentials, empty form validation |
 
 ## Design decisions

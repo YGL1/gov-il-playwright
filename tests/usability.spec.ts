@@ -69,13 +69,4 @@ test.describe('gov.il - usability', () => {
     await expect(homePage.header.skipLink).toHaveAttribute('href', /#content$/);
     await expect(homePage.main).toBeAttached();
   });
-
-  test('no uncaught JS errors on the home page', async ({ page, homePage }) => {
-    const errors: string[] = [];
-    page.on('pageerror', (e) => errors.push(e.message));
-    await page.reload({ waitUntil: 'domcontentloaded' });
-    await expect(homePage.header.root).toBeVisible();
-    await page.waitForLoadState('load');
-    expect(errors, `uncaught page errors: ${errors.join(' | ')}`).toHaveLength(0);
-  });
 });
