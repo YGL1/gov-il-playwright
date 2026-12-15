@@ -1,46 +1,54 @@
-import { test, expect } from '@playwright/test';
-import { HomePage } from '../pages/HomePage';
+import { test, expect } from '../fixtures';
 
 test.describe('gov.il - usability', () => {
-  let home: HomePage;
-
-  test.beforeEach(async ({ page }) => {
-    home = new HomePage(page);
-    await home.goto();
-  });
-
-  test('home page loads with title, header, search and footer', async ({ page }) => {
+  test('home page loads with title, header, search and footer', { tag: '@smoke' }, async ({ page, homePage }) => {
     await expect(page).toHaveTitle(/gov|ממשלת|שירותים|ישראל/i);
     await expect(page).toHaveURL(/gov\.il/);
-    await expect(home.header).toBeVisible();
-    await expect(home.searchInput).toBeVisible();
-    await expect(home.footer).toBeAttached();
+    await expect(homePage.header.root).toBeVisible();
+    await expect(homePage.searchInput).toBeVisible();
+    await expect(homePage.footer.root).toBeAttached();
   });
 
-  test('navigation: "government offices" link opens the offices page', async ({ page }) => {
-    await expect(home.officesLink).toBeVisible();
-    await home.officesLink.click();
+  test('navigation: "government offices" link opens the offices page', async ({ page, homePage }) => {
+    await expect(homePage.header.officesLink).toBeVisible();
+    await homePage.header.officesLink.click();
     await expect(page).toHaveURL(/departments/);
     await expect(page.getByRole('heading').first()).toBeVisible();
   });
 
-  test('search: a known term returns results', async ({ page }) => {
-    await home.search('דרכון');
+  test('language menu offers English with the right link', async ({ homePage }) => {
+    await homePage.header.languageButton.click();
+    await expect(homePage.header.languageLink('English')).toBeVisible();
+    await expect(homePage.header.languageLink('English')).toHaveAttribute('href', '/en/');
+  });
+
+  test('search: a known term returns results', { tag: '@smoke' }, async ({ page, homePage, searchResults }) => {
+    await homePage.search('דרכון');
     await expect(page).toHaveURL(/Search\?query=/i);
     // Results are loaded asynchronously and can be slow.
-    await expect(page.getByText(/נמצאו .* בנושא/)).toBeVisible({ timeout: 30_000 });
-    await expect(page.getByRole('link').filter({ hasText: /דרכון/ }).first()).toBeVisible();
+    await expect(searchResults.summary).toBeVisible({ timeout: 30_000 });
+    await expect(searchResults.resultLinks(/דרכון/).first()).toBeVisible();
   });
 
-  test('search: nonsense term does not crash the page', async ({ page }) => {
-    await home.search('zzzxqwy123nonexistent');
+  test('search: nonsense term does not crash the page', async ({ page, homePage, searchResults }) => {
+    await homePage.search('zzzxqwy123nonexistent');
     await expect(page).toHaveURL(/Search\?query=/i);
-    await expect(home.header).toBeVisible(); // page still renders normally
-    await expect(page.getByText(/נמצאו .* בנושא/)).toHaveCount(0);
+    await expect(homePage.header.root).toBeVisible(); // page still renders normally
+    await expect(searchResults.summary).toHaveCount(0);
   });
 
-  test('elements: header links are visible, enabled and have real hrefs', async ({ page }) => {
-    const links = home.header.getByRole('link');
+  test('suggested question: clicking a chip searches for it', async ({ page, homePage }) => {
+    const chip = homePage.popularQuestions.chips.first();
+    const question = (await chip.innerText()).trim();
+    await chip.click();
+    // Either the chip text lands in the search box or we go straight to the results page.
+    await expect
+      .poll(async () => page.url().includes('Search') || (await homePage.searchInput.inputValue()).includes(question.slice(0, 10)))
+      .toBeTruthy();
+  });
+
+  test('header: links are visible, enabled and have real hrefs', async ({ homePage }) => {
+    const links = homePage.header.links;
     await expect(links.first()).toBeVisible(); // links render after hydration; count() does not auto-wait
     const count = await links.count();
     expect(count, 'header should contain links').toBeGreaterThan(0);
@@ -54,10 +62,18 @@ test.describe('gov.il - usability', () => {
     }
   });
 
-  test('elements: no uncaught JS errors on the home page', async ({ page }) => {
+  test('accessibility basics: lang, rtl, skip link and main landmark', async ({ page, homePage }) => {
+    await expect(page.locator('html')).toHaveAttribute('lang', 'he');
+    await expect(page.locator('body')).toHaveAttribute('dir', 'rtl');
+    await expect(homePage.header.skipLink).toHaveAttribute('href', /#content$/);
+    await expect(homePage.main).toBeAttached();
+  });
+
+  test('no uncaught JS errors on the home page', async ({ page, homePage }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(homePage.header.root).toBeVisible();
     await page.waitForLoadState('load');
     expect(errors, `uncaught page errors: ${errors.join(' | ')}`).toHaveLength(0);
   });

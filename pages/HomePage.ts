@@ -1,23 +1,42 @@
 import { Page, Locator, expect } from '@playwright/test';
+import { HeaderComponent } from './components/HeaderComponent';
+import { FooterComponent } from './components/FooterComponent';
+import { StatsBar } from './components/StatsBar';
+import { NewsCarousel } from './components/NewsCarousel';
+import { ImportantUpdates } from './components/ImportantUpdates';
+import { LifeEvents } from './components/LifeEvents';
+import { PopularQuestions } from './components/PopularQuestions';
+import { ChatWidget } from './components/ChatWidget';
 
-/** gov.il home page. Locators use roles / accessible names (verified against the live site). */
+/**
+ * gov.il home page. It only composes the section components and owns the search box;
+ * locators use roles / accessible names (checked against a saved copy of the live page).
+ */
 export class HomePage {
-  readonly page: Page;
-  readonly header: Locator;
-  readonly footer: Locator;
+  readonly header: HeaderComponent;
+  readonly footer: FooterComponent;
+  readonly stats: StatsBar;
+  readonly news: NewsCarousel;
+  readonly updates: ImportantUpdates;
+  readonly lifeEvents: LifeEvents;
+  readonly popularQuestions: PopularQuestions;
+  readonly chat: ChatWidget;
+  readonly main: Locator;
+  readonly searchHeading: Locator;
   readonly searchInput: Locator;
-  readonly mainNav: Locator;
-  readonly officesLink: Locator;
-  readonly loginLink: Locator;
 
-  constructor(page: Page) {
-    this.page = page;
-    this.header = page.getByRole('banner');
-    this.footer = page.locator('footer').first();
+  constructor(readonly page: Page) {
+    this.header = new HeaderComponent(page);
+    this.footer = new FooterComponent(page);
+    this.stats = new StatsBar(page);
+    this.news = new NewsCarousel(page);
+    this.updates = new ImportantUpdates(page);
+    this.lifeEvents = new LifeEvents(page);
+    this.popularQuestions = new PopularQuestions(page);
+    this.chat = new ChatWidget(page);
+    this.main = page.getByRole('main');
+    this.searchHeading = page.getByRole('heading', { name: /כל מה שרצית לדעת/, level: 2 });
     this.searchInput = page.getByRole('combobox', { name: 'שדה חיפוש' });
-    this.mainNav = this.header.getByRole('navigation');
-    this.officesLink = this.mainNav.getByRole('link', { name: 'משרדים וגופי ממשל' });
-    this.loginLink = this.header.getByRole('link', { name: 'כניסה לאזור האישי הממשלתי' });
   }
 
   async goto() {
@@ -29,9 +48,5 @@ export class HomePage {
     await this.searchInput.click();
     await this.searchInput.fill(term);
     await this.searchInput.press('Enter');
-  }
-
-  async openLogin() {
-    await this.loginLink.click();
   }
 }
