@@ -12,7 +12,7 @@ test.describe('gov.il home page - sections', () => {
   test.beforeAll(async ({ browser }, testInfo) => {
     ({ context, home } = await openSharedHome(browser, testInfo));
   });
-  test.afterEach(async ({}, testInfo) => attachScreenshotOnFailure(home, testInfo));
+  test.afterEach(async ({}, testInfo) => attachScreenshotOnFailure(home.page, testInfo));
   test.afterAll(async () => context.close());
 
   test('hero: search box and suggested questions', { tag: '@smoke' }, async () => {

@@ -40,5 +40,13 @@ export const he = {
     identifyButton: 'להזדהות וכניסה',
     identificationTitle: /הזדהות/,
   },
+  identification: {
+    heading: 'הזדהות וכניסה לשירות מבוקש',
+    idField: /מספר זהות/,
+    passwordField: 'סיסמה',
+    submit: 'כניסה',
+    forgotPassword: 'שכחתי סיסמה',
+    register: 'להרשמה',
+  },
   homeTitle: /gov|ממשלת|שירותים|ישראל/i,
 };

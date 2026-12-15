@@ -1,4 +1,4 @@
-import { Browser, BrowserContext, TestInfo } from '@playwright/test';
+import { Browser, BrowserContext, Page, TestInfo } from '@playwright/test';
 import { HomePage } from '../pages/HomePage';
 import { annotateIfBlocked } from './blocked';
 
@@ -17,9 +17,9 @@ export async function openSharedHome(browser: Browser, testInfo: TestInfo): Prom
 }
 
 /** Shared pages get no automatic failure screenshot or block check, so do both by hand. */
-export async function attachScreenshotOnFailure(home: HomePage, testInfo: TestInfo) {
-  await annotateIfBlocked(home.page, testInfo);
+export async function attachScreenshotOnFailure(page: Page, testInfo: TestInfo) {
+  await annotateIfBlocked(page, testInfo);
   if (testInfo.status !== testInfo.expectedStatus) {
-    await testInfo.attach('screenshot', { body: await home.page.screenshot(), contentType: 'image/png' });
+    await testInfo.attach('screenshot', { body: await page.screenshot(), contentType: 'image/png' });
   }
 }
