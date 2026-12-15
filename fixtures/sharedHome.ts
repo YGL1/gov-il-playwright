@@ -1,5 +1,6 @@
 import { Browser, BrowserContext, TestInfo } from '@playwright/test';
 import { HomePage } from '../pages/HomePage';
+import { annotateIfBlocked } from './blocked';
 
 /**
  * Opens the home page ONCE for a whole spec file (use in beforeAll).
@@ -15,8 +16,9 @@ export async function openSharedHome(browser: Browser, testInfo: TestInfo): Prom
   return { context, home };
 }
 
-/** Shared pages get no automatic failure screenshot, so attach one by hand. */
+/** Shared pages get no automatic failure screenshot or block check, so do both by hand. */
 export async function attachScreenshotOnFailure(home: HomePage, testInfo: TestInfo) {
+  await annotateIfBlocked(home.page, testInfo);
   if (testInfo.status !== testInfo.expectedStatus) {
     await testInfo.attach('screenshot', { body: await home.page.screenshot(), contentType: 'image/png' });
   }
