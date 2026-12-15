@@ -1,15 +1,18 @@
 import { Page, Locator } from '@playwright/test';
 
-/** Bottom statistics strip: number above a label (services / offices / digital forms). */
+/**
+ * Bottom statistics strip: a number with a label next to it.
+ * Found by structure (a numeric element inside <main>), so renamed or added stats don't break it.
+ */
 export class StatsBar {
-  constructor(private readonly page: Page) {}
+  readonly values: Locator;
 
-  label(text: string): Locator {
-    return this.page.getByText(text, { exact: true });
+  constructor(page: Page) {
+    this.values = page.getByRole('main').getByText(/^[\d,]+$/);
   }
 
-  /** The number is the element right before its label. */
-  value(labelText: string): Locator {
-    return this.label(labelText).locator('xpath=preceding-sibling::div[1]');
+  /** The label is the element right after its number. */
+  labelOf(value: Locator): Locator {
+    return value.locator('xpath=following-sibling::div[1]');
   }
 }

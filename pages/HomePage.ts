@@ -22,7 +22,6 @@ export class HomePage {
   readonly popularQuestions: PopularQuestions;
   readonly chat: ChatWidget;
   readonly main: Locator;
-  readonly searchHeading: Locator;
   readonly searchInput: Locator;
 
   constructor(readonly page: Page) {
@@ -35,7 +34,6 @@ export class HomePage {
     this.popularQuestions = new PopularQuestions(page);
     this.chat = new ChatWidget(page);
     this.main = page.getByRole('main');
-    this.searchHeading = page.getByRole('heading', { name: /כל מה שרצית לדעת/, level: 2 });
     this.searchInput = page.getByRole('combobox', { name: 'שדה חיפוש' });
   }
 

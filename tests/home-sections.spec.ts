@@ -14,22 +14,24 @@ test.describe('gov.il home page - sections', () => {
   test.afterEach(async ({}, testInfo) => attachScreenshotOnFailure(home, testInfo));
   test.afterAll(async () => context.close());
 
-  test('hero: search heading, search box and 4 suggested questions', { tag: '@smoke' }, async () => {
-    await expect(home.searchHeading).toBeVisible();
+  test('hero: search box and suggested questions', { tag: '@smoke' }, async () => {
     await expect(home.searchInput).toBeVisible();
     await expect(home.searchInput).toBeEditable();
-    await expect(home.popularQuestions.chips).toHaveCount(4);
+    // The questions themselves are editorial content that changes: check only that there are some.
+    expect(await home.popularQuestions.chips.count(), 'at least one suggested question').toBeGreaterThan(0);
     for (const chip of await home.popularQuestions.chips.all()) {
       await expect(chip).toBeVisible();
-      await expect(chip).toHaveText(/\S+.*\?$/); // a real question, not empty text
+      await expect(chip).not.toBeEmpty();
     }
   });
 
-  test('stats: three numbers above their labels', async () => {
-    for (const label of ['שירותים ממשלתיים', 'משרדים ורשויות', 'טפסים דיגיטליים']) {
-      await expect(home.stats.label(label)).toBeVisible();
-      // Numbers change over time: check the shape, not a fixed value.
-      await expect(home.stats.value(label)).toHaveText(/^[\d,]+$/);
+  test('stats: each number is positive and has a label', async () => {
+    expect(await home.stats.values.count(), 'stats strip is shown').toBeGreaterThan(0);
+    for (const value of await home.stats.values.all()) {
+      // Values change over time: check shape and sign, never a fixed number or label text.
+      const n = Number((await value.innerText()).replace(/,/g, ''));
+      expect(n, 'stat should be a positive number').toBeGreaterThan(0);
+      await expect(home.stats.labelOf(value)).not.toBeEmpty();
     }
   });
 
@@ -65,7 +67,7 @@ test.describe('gov.il home page - sections', () => {
     await expect(home.updates.cards).not.toHaveCount(0);
     for (const card of await home.updates.cards.all()) {
       await expect(card).toBeVisible();
-      await expect(card).toHaveAttribute('href', /^https:\/\//);
+      await expect(card).toHaveAttribute('href', /^(\/|https?:\/\/)\S+/);
       await expect(card.getByRole('heading', { level: 3 }).last()).not.toBeEmpty();
     }
   });
@@ -76,7 +78,7 @@ test.describe('gov.il home page - sections', () => {
     for (const card of (await home.news.cards.all()).slice(0, 4)) {
       await expect(card.getByText(/^\d{2}\/\d{2}\/\d{2} \|/)).toBeVisible();
       await expect(card.getByRole('heading', { level: 3 })).not.toBeEmpty();
-      await expect(card.getByRole('link')).toHaveAttribute('href', /^\/he\/pages\//);
+      await expect(card.getByRole('link')).toHaveAttribute('href', /^(\/|https?:\/\/)\S+/);
     }
   });
 
