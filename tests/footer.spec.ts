@@ -1,20 +1,8 @@
-import { BrowserContext } from '@playwright/test';
-import { test, expect } from '../fixtures';
-import { openSharedHome, attachScreenshotOnFailure } from '../fixtures/sharedHome';
-import { HomePage } from '../pages/HomePage';
+import { test, expect, realHref } from '../fixtures';
 
 // Checked by structure and attributes, not exact texts. Links are not clicked through (live site).
 test.describe('gov.il home page - footer', () => {
-  let context: BrowserContext;
-  let home: HomePage;
-
-  test.beforeAll(async ({ browser }, testInfo) => {
-    ({ context, home } = await openSharedHome(browser, testInfo));
-  });
-  test.afterEach(async ({}, testInfo) => attachScreenshotOnFailure(home.page, testInfo));
-  test.afterAll(async () => context.close());
-
-  test('footer has titled link columns', async () => {
+  test('footer has titled link columns', async ({ homePage: home }) => {
     await expect(home.footer.columnHeadings.first()).toBeAttached({ timeout: 30_000 }); // footer renders late
     expect(await home.footer.columnHeadings.count(), 'footer column headings').toBeGreaterThan(1);
     for (const heading of await home.footer.columnHeadings.all()) {
@@ -23,28 +11,28 @@ test.describe('gov.il home page - footer', () => {
     expect(await home.footer.columnLinks.count(), 'footer links').toBeGreaterThan(0);
   });
 
-  test('every column link has text and a real href', async () => {
+  test('every column link has text and a real href', async ({ homePage: home }) => {
     for (const link of await home.footer.columnLinks.all()) {
       const href = (await link.getAttribute('href'))?.trim();
       const name = (await link.innerText()).trim();
       expect(name, 'link has visible text').not.toBe('');
-      expect(href, `"${name}" needs an href`).toMatch(/^(\/|https?:\/\/)/);
+      expect(href, `"${name}" needs an href`).toMatch(realHref);
     }
   });
 
-  test('accessibility statement (required by law) is linked', async () => {
+  test('accessibility statement (required by law) is linked', async ({ homePage: home }) => {
     await expect(home.footer.accessibilityStatement.first()).toBeAttached();
   });
 
-  test('links that open a new tab are safe (noopener / noreferrer)', async () => {
-    const external = home.page.locator('footer a[target="_blank"], #sectionTopicWithTitleLinks a[target="_blank"]');
+  test('links that open a new tab are safe (noopener / noreferrer)', async ({ homePage: home }) => {
+    const external = home.newTabLinks;
     expect(await external.count()).toBeGreaterThan(0);
     for (const link of await external.all()) {
       await expect(link).toHaveAttribute('rel', /noopener|noreferrer/);
     }
   });
 
-  test('social links: each has a title; empty hrefs are reported', async () => {
+  test('social links: each has a title; empty hrefs are reported', async ({ homePage: home }) => {
     expect(await home.footer.socialLinks.count(), 'social links').toBeGreaterThan(0);
     const empty: string[] = [];
     for (const link of await home.footer.socialLinks.all()) {
@@ -56,7 +44,7 @@ test.describe('gov.il home page - footer', () => {
     if (empty.length) test.info().annotations.push({ type: 'finding', description: `social links without href: ${empty.join(', ')}` });
   });
 
-  test('back to top button is present', async () => {
+  test('back to top button is present', async ({ homePage: home }) => {
     await expect(home.footer.backToTop).toBeAttached();
   });
 });

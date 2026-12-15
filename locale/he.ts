@@ -28,6 +28,7 @@ export const he = {
   search: {
     resultsSummary: /נמצאו .* בנושא/,
     knownTerm: 'דרכון', // our own search input
+    nonsenseTerm: 'zzzxqwy123nonexistent',
   },
   login: {
     landingHeading: 'אזור אישי ממשלתי',

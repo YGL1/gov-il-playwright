@@ -1,4 +1,4 @@
-import { Page, Locator, expect } from '@playwright/test';
+import { Page, Locator } from '@playwright/test';
 import { HeaderComponent } from './components/HeaderComponent';
 import { FooterComponent } from './components/FooterComponent';
 import { StatsBar } from './components/StatsBar';
@@ -19,6 +19,8 @@ export class HomePage {
   readonly popularQuestions: PopularQuestions;
   readonly main: Locator;
   readonly searchInput: Locator;
+  /** Links that open in a new tab (footer and life events). */
+  readonly newTabLinks: Locator;
 
   constructor(readonly page: Page) {
     this.header = new HeaderComponent(page);
@@ -30,11 +32,11 @@ export class HomePage {
     this.popularQuestions = new PopularQuestions(page);
     this.main = page.getByRole('main');
     this.searchInput = page.getByRole('combobox', { name: he.home.searchBox });
+    this.newTabLinks = page.locator('footer a[target="_blank"], #sectionTopicWithTitleLinks a[target="_blank"]');
   }
 
   async goto() {
-    const response = await this.page.goto('/he', { waitUntil: 'domcontentloaded' });
-    expect(response?.ok(), 'home page should return a 2xx status').toBeTruthy();
+    return this.page.goto('/he', { waitUntil: 'domcontentloaded' });
   }
 
   async search(term: string) {

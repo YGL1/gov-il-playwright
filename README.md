@@ -36,7 +36,7 @@ Per-test details: see [TEST_PLAN.md](TEST_PLAN.md).
 | `pages/components/` | One class per home page section: header, footer, stats, news carousel, important updates, life events, suggested questions |
 | `pages/SearchResultsPage.ts`, `pages/LoginPage.ts`, `pages/IdentificationPage.ts` | Search results, the personal-area landing page and the identification page |
 | `fixtures/index.ts` | Custom Playwright fixtures (`homePage`, `loginPage`, `searchResults`) and a `page` override that flags site-side blocking |
-| `fixtures/sharedHome.ts` | Opens the home page once per spec file (see decisions below) |
+| `fixtures/sharedHome.ts` | Opens the home page once for the identification spec (see decisions below) |
 | `fixtures/blocked.ts` | Detects gov.il's "you have been blocked" page |
 | `locale/he.ts` | Every Hebrew UI text the tests rely on, in one place |
 
@@ -46,7 +46,7 @@ Per-test details: see [TEST_PLAN.md](TEST_PLAN.md).
 - **Role / accessible-name locators** (`getByRole`, ids where the site provides stable ones) instead of CSS classes.
 - **No hard-coded dynamic content**: news titles, stat numbers, suggested questions and footer link lists are checked by structure (exists, non-empty, positive number, valid `href`), never by exact text. UI labels the tests need are kept in `locale/he.ts`.
 - **Login: look, never type.** The flow is `gov.il` -> `my.gov.il` -> `login.gov.il`. A real login needs a real identity (ID, password / SMS / OTP), so the tests follow the flow, then inspect the identification page (fields, disabled submit on an empty form, alternative methods) with long timeouts, because that page is slow. No credentials are typed anywhere, even fake ones.
-- **Gentle with a live third-party site**: 1 worker, and the read-only section and footer specs share one page load per file (`fixtures/sharedHome.ts`) instead of reloading the site for every test. This trades some test isolation for far fewer requests; tests that click things restore the state afterwards.
+- **Gentle with a live third-party site**: 1 worker. Most specs get a fresh page per test. Only the identification spec shares one page load (`fixtures/sharedHome.ts`), because reaching it takes three slow pages; its tests are read-only.
 - **No CI for the browser tests**: GitHub runners are data-centre IPs outside Israel and gov.il blocks them, so the workflow only runs `npm run typecheck`.
 
 ## Known limitations

@@ -19,7 +19,8 @@ export const test = base.extend<Pages>({
   },
   homePage: async ({ page }, use) => {
     const home = new HomePage(page);
-    await home.goto();
+    const response = await home.goto();
+    expect(response?.ok(), 'home page should return a 2xx status').toBeTruthy();
     await use(home);
   },
   loginPage: async ({ page }, use) => {
@@ -31,3 +32,6 @@ export const test = base.extend<Pages>({
 });
 
 export { expect };
+
+/** A link target that is a real URL, not empty or "#". */
+export const realHref = /^(\/|https?:\/\/)\S+/;

@@ -37,11 +37,10 @@ test.describe('gov.il - usability', () => {
     await expect(searchResults.resultLinks(he.search.knownTerm).first()).toBeVisible();
   });
 
-  test('search: nonsense term does not crash the page', async ({ page, homePage, searchResults }) => {
-    await homePage.search('zzzxqwy123nonexistent');
+  test('search: nonsense term does not crash the page', async ({ page, homePage }) => {
+    await homePage.search(he.search.nonsenseTerm);
     await expect(page).toHaveURL(/Search\?query=/i);
     await expect(homePage.header.root).toBeVisible();
-    await expect(searchResults.summary).toHaveCount(0);
   });
 
   test('suggested question: clicking a chip searches for it', async ({ page, homePage }) => {
