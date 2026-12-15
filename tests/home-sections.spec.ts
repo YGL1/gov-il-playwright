@@ -19,6 +19,7 @@ test.describe('gov.il home page - sections', () => {
     await expect(home.searchInput).toBeVisible();
     await expect(home.searchInput).toBeEditable();
     // The questions themselves are editorial content that changes: check only that there are some.
+    await expect(home.popularQuestions.chips.first()).toBeVisible(); // chips render late; count() does not auto-wait
     expect(await home.popularQuestions.chips.count(), 'at least one suggested question').toBeGreaterThan(0);
     for (const chip of await home.popularQuestions.chips.all()) {
       await expect(chip).toBeVisible();
