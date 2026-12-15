@@ -11,7 +11,7 @@ To use Playwright's bundled Chromium instead, run `npx playwright install chromi
 
 ## Run
 ```bash
-npx playwright test --headed          # recommended: gov.il may block headless browsers
+npx playwright test                   # headless (add --headed to watch the browser)
 npx playwright test --grep @smoke     # 4 quick tests
 npx playwright test tests/footer.spec.ts
 npx playwright show-report            # HTML report (traces / screenshots / videos on failure)
@@ -51,7 +51,7 @@ Per-test details: see [TEST_PLAN.md](TEST_PLAN.md).
 
 ## Known limitations
 - gov.il is a live third-party site: content and UI can change, so selectors may need updating.
-- **Bot protection**: gov.il blocks automated traffic after repeated runs and serves a "Sorry, you have been blocked" page (it happened during development, mostly on the search results page). A test that fails for this reason is tagged `blocked-by-site` in the report and prints a warning. Wait before re-running, use `--headed`, and prefer running one spec file at a time.
+- **Bot protection**: gov.il blocks automated traffic after repeated runs and serves a "Sorry, you have been blocked" page or a CAPTCHA (it happened during development, headed and headless alike). A test that fails for this reason is tagged `blocked-by-site` in the report and prints a warning. Wait before re-running and prefer running one spec file at a time.
 - Successful login and wrong-credentials scenarios are intentionally not automated (real identity + OTP).
 - The identification page remembers the user's preferred method: a browser that chose "quick login" before sees a different page (no ID / password fields). Playwright starts with a fresh browser profile and gets the default password page; the `identification` tests assume that.
 
