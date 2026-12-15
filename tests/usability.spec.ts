@@ -17,28 +17,31 @@ test.describe('gov.il - usability', () => {
     await expect(home.footer).toBeAttached();
   });
 
-  test('navigation: clicking "services/offices" moves to a new page with a heading', async ({ page }) => {
-    const startUrl = page.url();
-    await expect(home.servicesLink).toBeVisible();
-    await home.servicesLink.click();
-    await expect(page).not.toHaveURL(startUrl);
+  test('navigation: "government offices" link opens the offices page', async ({ page }) => {
+    await expect(home.officesLink).toBeVisible();
+    await home.officesLink.click();
+    await expect(page).toHaveURL(/departments/);
     await expect(page.getByRole('heading').first()).toBeVisible();
   });
 
   test('search: a known term returns results', async ({ page }) => {
     await home.search('דרכון');
-    await expect(page).toHaveURL(/search|query|q=|דרכון|%D7%93/i);
+    await expect(page).toHaveURL(/Search\?query=/i);
+    // Results are loaded asynchronously and can be slow.
+    await expect(page.getByText(/נמצאו .* בנושא/)).toBeVisible({ timeout: 30_000 });
     await expect(page.getByRole('link').filter({ hasText: /דרכון/ }).first()).toBeVisible();
   });
 
   test('search: nonsense term does not crash the page', async ({ page }) => {
     await home.search('zzzxqwy123nonexistent');
-    await expect(page.locator('body')).toBeVisible();
-    await expect(page.getByRole('heading').first()).toBeVisible();
+    await expect(page).toHaveURL(/Search\?query=/i);
+    await expect(home.header).toBeVisible(); // page still renders normally
+    await expect(page.getByText(/נמצאו .* בנושא/)).toHaveCount(0);
   });
 
   test('elements: header links are visible, enabled and have real hrefs', async ({ page }) => {
     const links = home.header.getByRole('link');
+    await expect(links.first()).toBeVisible(); // links render after hydration; count() does not auto-wait
     const count = await links.count();
     expect(count, 'header should contain links').toBeGreaterThan(0);
     for (let i = 0; i < Math.min(count, 10); i++) {
