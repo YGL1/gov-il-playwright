@@ -23,6 +23,13 @@ test.describe('gov.il - usability', () => {
     await expect(homePage.header.languageLink(he.header.english)).toHaveAttribute('href', '/en/');
   });
 
+  test('search: typing a term and pressing Enter navigates to the search URL', async ({ page, homePage }) => {
+    // Checks only OUR side (the search box and the navigation). It does not depend on the
+    // results page, which gov.il's bot protection may block.
+    await homePage.search(he.search.knownTerm);
+    await expect(page).toHaveURL(new RegExp(`/he/Search\\?query=${encodeURIComponent(he.search.knownTerm)}`));
+  });
+
   test('search: a known term returns results', { tag: '@smoke' }, async ({ page, homePage, searchResults }) => {
     await homePage.search(he.search.knownTerm);
     await expect(page).toHaveURL(/Search\?query=/i);
