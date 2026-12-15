@@ -17,4 +17,4 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
 # The Playwright tests hit the live gov.il site, which blocks datacenter/non-Israeli IPs,
-# so they are run locally (npx playwright test --headed), not in CI.
+# so they are run locally (npx playwright test), not in CI.
