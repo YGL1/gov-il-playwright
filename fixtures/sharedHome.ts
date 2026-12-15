@@ -2,12 +2,7 @@ import { Browser, BrowserContext, Page, TestInfo } from '@playwright/test';
 import { HomePage } from '../pages/HomePage';
 import { annotateIfBlocked } from './blocked';
 
-/**
- * Opens the home page ONCE for a whole spec file (use in beforeAll).
- * gov.il is a live third-party site that blocks heavy traffic, so read-only section
- * tests share one page load instead of reloading the site for every test.
- * Tests that change state must restore it before they finish.
- */
+/** Opens the home page once per spec file (beforeAll), since the live site blocks heavy traffic. Tests must restore any state they change. */
 export async function openSharedHome(browser: Browser, testInfo: TestInfo): Promise<{ context: BrowserContext; home: HomePage }> {
   const { baseURL, locale, timezoneId } = testInfo.project.use;
   const context = await browser.newContext({ baseURL, locale, timezoneId });
@@ -16,7 +11,7 @@ export async function openSharedHome(browser: Browser, testInfo: TestInfo): Prom
   return { context, home };
 }
 
-/** Shared pages get no automatic failure screenshot or block check, so do both by hand. */
+/** Shared pages get no automatic screenshot or block check: do both here. */
 export async function attachScreenshotOnFailure(page: Page, testInfo: TestInfo) {
   await annotateIfBlocked(page, testInfo);
   if (testInfo.status !== testInfo.expectedStatus) {

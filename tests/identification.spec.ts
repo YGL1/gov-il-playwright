@@ -4,9 +4,8 @@ import { openSharedHome, attachScreenshotOnFailure } from '../fixtures/sharedHom
 import { IdentificationPage } from '../pages/IdentificationPage';
 import { LoginPage } from '../pages/LoginPage';
 
-// The identification page (login.gov.il) is slow, and it is reached through three pages.
-// So it is opened ONCE for the whole file, with a long timeout, and the tests only LOOK at it.
-// Nothing is typed and nothing is submitted: real login needs a real identity + SMS / OTP.
+// Reached through three pages, so opened once per file with long timeouts.
+// Look only: nothing is typed or submitted.
 test.describe('login.gov.il - identification page (look only)', () => {
   let context: BrowserContext;
   let ident: IdentificationPage;
@@ -20,7 +19,7 @@ test.describe('login.gov.il - identification page (look only)', () => {
     await new LoginPage(page).startIdentification();
     await page.waitForURL(/login\.gov\.il/, { timeout: 60_000 });
     ident = new IdentificationPage(page);
-    await expect(ident.heading).toBeVisible({ timeout: 90_000 }); // slow page: wait for it to fill in
+    await expect(ident.heading).toBeVisible({ timeout: 90_000 }); // slow page
   });
   test.afterEach(async ({}, testInfo) => attachScreenshotOnFailure(ident.page, testInfo));
   test.afterAll(async () => context?.close());
@@ -34,7 +33,7 @@ test.describe('login.gov.il - identification page (look only)', () => {
     await expect(ident.idInput).toHaveAttribute('aria-required', 'true');
     await expect(ident.passwordInput).toBeVisible();
     await expect(ident.passwordInput).toHaveAttribute('type', 'password'); // masked
-    // Empty form: the site disables submit instead of letting an empty form through.
+    // Empty form: submit stays disabled.
     await expect(ident.submitButton).toBeVisible();
     await expect(ident.submitButton).toBeDisabled();
   });

@@ -5,15 +5,14 @@ import { SearchResultsPage } from '../pages/SearchResultsPage';
 import { annotateIfBlocked } from './blocked';
 
 type Pages = {
-  /** Home page already opened at /he. */
+  /** Home page, already opened. */
   homePage: HomePage;
   loginPage: LoginPage;
   searchResults: SearchResultsPage;
 };
 
 export const test = base.extend<Pages>({
-  // Overrides the built-in `page` for EVERY test: after each failing test, check whether
-  // the site blocked us and label the report accordingly.
+  // Overrides the built-in `page`: flags failures caused by the site blocking us.
   page: async ({ page }, use, testInfo) => {
     await use(page);
     await annotateIfBlocked(page, testInfo);

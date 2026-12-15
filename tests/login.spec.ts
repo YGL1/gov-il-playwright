@@ -1,9 +1,7 @@
 import { test, expect } from '../fixtures';
 import { he } from '../locale/he';
 
-// The personal-area login ends in real identification (ID + SMS/OTP), so these tests
-// follow the flow up to the government identification page and stop there.
-// No credentials are entered anywhere.
+// Follows the flow up to the identification page and stops: no credentials are entered.
 test.describe('gov.il - personal area login flow', () => {
   test('home page exposes a login entry that points to my.gov.il', { tag: '@smoke' }, async ({ homePage }) => {
     await expect(homePage.header.loginLink).toBeVisible();
@@ -22,7 +20,7 @@ test.describe('gov.il - personal area login flow', () => {
     await homePage.header.loginLink.click();
     await expect(loginPage.identifyButton).toBeVisible();
     await loginPage.startIdentification();
-    // Stop here: this is the real SSO page (ID / SMS / OTP). No credentials are submitted.
+    // Stop here: real SSO page.
     await expect(page).toHaveURL(/login\.gov\.il/, { timeout: 30_000 });
     await expect(page).toHaveTitle(he.login.identificationTitle);
   });

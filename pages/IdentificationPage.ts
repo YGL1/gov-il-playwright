@@ -1,11 +1,7 @@
 import { Page, Locator } from '@playwright/test';
 import { he } from '../locale/he';
 
-/**
- * login.gov.il: the national identification page (password login with alternative methods).
- * Tests only LOOK at this page: nothing is typed and nothing is submitted.
- * It loads slowly, so callers should use generous timeouts.
- */
+/** login.gov.il identification page. Look only: nothing is typed or submitted. Slow to load. */
 export class IdentificationPage {
   readonly heading: Locator;
   readonly idInput: Locator;
@@ -24,7 +20,7 @@ export class IdentificationPage {
     this.submitButton = page.getByRole('button', { name: he.identification.submit, exact: true });
     this.forgotPassword = page.getByText(he.identification.forgotPassword);
     this.registerButton = page.getByRole('button', { name: he.identification.register }).filter({ visible: true }).first();
-    // The three alternative methods are role=button containers with stable ids.
+    // Alternative methods: role=button containers with stable ids.
     this.quickLogin = page.locator('#passkeyContainer');
     this.biometricId = page.locator('#bioIdContainer');
     this.smartCard = page.locator('#smartCardContainer');

@@ -24,8 +24,7 @@ test.describe('gov.il - usability', () => {
   });
 
   test('search: typing a term and pressing Enter navigates to the search URL', async ({ page, homePage }) => {
-    // Checks only OUR side (the search box and the navigation). It does not depend on the
-    // results page, which gov.il's bot protection may block.
+    // Our side only: does not depend on the results page (may be blocked).
     await homePage.search(he.search.knownTerm);
     await expect(page).toHaveURL(new RegExp(`/he/Search\\?query=${encodeURIComponent(he.search.knownTerm)}`));
   });
@@ -33,7 +32,7 @@ test.describe('gov.il - usability', () => {
   test('search: a known term returns results', { tag: '@smoke' }, async ({ page, homePage, searchResults }) => {
     await homePage.search(he.search.knownTerm);
     await expect(page).toHaveURL(/Search\?query=/i);
-    // Results are loaded asynchronously and can be slow.
+    // Results load slowly.
     await expect(searchResults.summary).toBeVisible({ timeout: 30_000 });
     await expect(searchResults.resultLinks(he.search.knownTerm).first()).toBeVisible();
   });
@@ -41,7 +40,7 @@ test.describe('gov.il - usability', () => {
   test('search: nonsense term does not crash the page', async ({ page, homePage, searchResults }) => {
     await homePage.search('zzzxqwy123nonexistent');
     await expect(page).toHaveURL(/Search\?query=/i);
-    await expect(homePage.header.root).toBeVisible(); // page still renders normally
+    await expect(homePage.header.root).toBeVisible();
     await expect(searchResults.summary).toHaveCount(0);
   });
 
@@ -49,7 +48,7 @@ test.describe('gov.il - usability', () => {
     const chip = homePage.popularQuestions.chips.first();
     const question = (await chip.innerText()).trim();
     await chip.click();
-    // Either the chip text lands in the search box or we go straight to the results page.
+    // The chip text lands in the search box, or we go to the results page.
     await expect
       .poll(async () => page.url().includes('Search') || (await homePage.searchInput.inputValue()).includes(question.slice(0, 10)))
       .toBeTruthy();
@@ -57,7 +56,7 @@ test.describe('gov.il - usability', () => {
 
   test('header: links are visible, enabled and have real hrefs', async ({ homePage }) => {
     const links = homePage.header.links;
-    await expect(links.first()).toBeVisible(); // links render after hydration; count() does not auto-wait
+    await expect(links.first()).toBeVisible(); // renders late (count() doesn't wait)
     const count = await links.count();
     expect(count, 'header should contain links').toBeGreaterThan(0);
     for (let i = 0; i < Math.min(count, 10); i++) {

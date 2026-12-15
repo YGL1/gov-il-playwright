@@ -1,8 +1,4 @@
-/**
- * Every Hebrew UI text the tests rely on, in ONE place.
- * If gov.il renames a button or heading, fix it here and nothing else.
- * (Only UI labels live here: editorial content such as news titles or stat numbers is never asserted.)
- */
+/** Every Hebrew UI text the tests rely on. If gov.il renames something, fix it here. */
 export const he = {
   header: {
     skipLink: 'דלג לתוכן האתר',
@@ -31,7 +27,7 @@ export const he = {
   },
   search: {
     resultsSummary: /נמצאו .* בנושא/,
-    knownTerm: 'דרכון', // our own input: a term that always has results
+    knownTerm: 'דרכון', // our own search input
   },
   login: {
     landingHeading: 'אזור אישי ממשלתי',

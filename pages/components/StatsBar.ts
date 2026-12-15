@@ -1,9 +1,6 @@
 import { Page, Locator } from '@playwright/test';
 
-/**
- * Bottom statistics strip: a number with a label next to it.
- * Found by structure (a numeric element inside <main>), so renamed or added stats don't break it.
- */
+/** Statistics strip, found by structure (numeric element in <main>), not by label text. */
 export class StatsBar {
   readonly values: Locator;
 
@@ -11,7 +8,7 @@ export class StatsBar {
     this.values = page.getByRole('main').getByText(/^[\d,]+$/);
   }
 
-  /** The label is the element right after its number. */
+  /** The label sits right after its number. */
   labelOf(value: Locator): Locator {
     return value.locator('xpath=following-sibling::div[1]');
   }

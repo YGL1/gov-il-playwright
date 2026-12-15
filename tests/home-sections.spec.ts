@@ -4,7 +4,7 @@ import { openSharedHome, attachScreenshotOnFailure } from '../fixtures/sharedHom
 import { HomePage } from '../pages/HomePage';
 import { he } from '../locale/he';
 
-// All tests share ONE page load (see fixtures/sharedHome.ts). Tests that click things restore the state.
+// One shared page load (fixtures/sharedHome.ts). Tests that click restore the state.
 test.describe('gov.il home page - sections', () => {
   let context: BrowserContext;
   let home: HomePage;
@@ -18,8 +18,8 @@ test.describe('gov.il home page - sections', () => {
   test('hero: search box and suggested questions', { tag: '@smoke' }, async () => {
     await expect(home.searchInput).toBeVisible();
     await expect(home.searchInput).toBeEditable();
-    // The questions themselves are editorial content that changes: check only that there are some.
-    await expect(home.popularQuestions.chips.first()).toBeVisible(); // chips render late; count() does not auto-wait
+    // Content changes: only check that some exist.
+    await expect(home.popularQuestions.chips.first()).toBeVisible(); // renders late (count() doesn't wait)
     expect(await home.popularQuestions.chips.count(), 'at least one suggested question').toBeGreaterThan(0);
     for (const chip of await home.popularQuestions.chips.all()) {
       await expect(chip).toBeVisible();
@@ -30,7 +30,7 @@ test.describe('gov.il home page - sections', () => {
   test('stats: each number is positive and has a label', async () => {
     expect(await home.stats.values.count(), 'stats strip is shown').toBeGreaterThan(0);
     for (const value of await home.stats.values.all()) {
-      // Values change over time: check shape and sign, never a fixed number or label text.
+      // Values change: check shape, not content.
       const n = Number((await value.innerText()).replace(/,/g, ''));
       expect(n, 'stat should be a positive number').toBeGreaterThan(0);
       await expect(home.stats.labelOf(value)).not.toBeEmpty();
@@ -55,7 +55,7 @@ test.describe('gov.il home page - sections', () => {
   });
 
   test('life events: every card has a title and a real link', async () => {
-    // Only the visible cards: the hidden ones (collapsed) are not in the accessibility tree.
+    // Visible cards only (hidden ones aren't in the accessibility tree).
     const links = home.lifeEvents.cards;
     expect(await links.count()).toBeGreaterThan(0);
     for (const link of await links.all()) {

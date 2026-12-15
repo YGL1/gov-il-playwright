@@ -1,7 +1,7 @@
 import { Page, Locator } from '@playwright/test';
 import { he } from '../locale/he';
 
-/** gov.il search results (/he/Search?query=...). Results load asynchronously and can be slow. */
+/** gov.il search results. They load asynchronously. */
 export class SearchResultsPage {
   readonly summary: Locator;
   readonly resultHeadings: Locator;

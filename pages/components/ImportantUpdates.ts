@@ -9,7 +9,7 @@ export class ImportantUpdates {
 
   constructor(page: Page) {
     this.heading = page.getByRole('heading', { name: he.home.updatesHeading, level: 2 });
-    // The cards live in the sibling block that follows the heading's wrapper.
+    // The cards sit in the block after the heading.
     this.section = this.heading.locator('xpath=ancestor::div[2]/following-sibling::div[1]');
     this.cards = this.section.getByRole('link');
   }

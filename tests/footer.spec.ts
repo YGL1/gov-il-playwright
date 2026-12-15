@@ -3,8 +3,7 @@ import { test, expect } from '../fixtures';
 import { openSharedHome, attachScreenshotOnFailure } from '../fixtures/sharedHome';
 import { HomePage } from '../pages/HomePage';
 
-// Footer content is checked by structure and link attributes, not by exact texts or counts,
-// and without clicking through every link, to stay gentle with the live site.
+// Checked by structure and attributes, not exact texts. Links are not clicked through (live site).
 test.describe('gov.il home page - footer', () => {
   let context: BrowserContext;
   let home: HomePage;
@@ -16,7 +15,7 @@ test.describe('gov.il home page - footer', () => {
   test.afterAll(async () => context.close());
 
   test('footer has titled link columns', async () => {
-    await expect(home.footer.columnHeadings.first()).toBeAttached({ timeout: 30_000 }); // footer renders after the splash screen
+    await expect(home.footer.columnHeadings.first()).toBeAttached({ timeout: 30_000 }); // footer renders late
     expect(await home.footer.columnHeadings.count(), 'footer column headings').toBeGreaterThan(1);
     for (const heading of await home.footer.columnHeadings.all()) {
       await expect(heading).not.toBeEmpty();
@@ -53,7 +52,7 @@ test.describe('gov.il home page - footer', () => {
       expect(title, 'social link needs an accessible title').toBeTruthy();
       if (!(await link.getAttribute('href'))?.trim()) empty.push(title!);
     }
-    // Real finding on the live site, kept as an annotation instead of failing the suite.
+    // A finding on the live site: annotate, don't fail.
     if (empty.length) test.info().annotations.push({ type: 'finding', description: `social links without href: ${empty.join(', ')}` });
   });
 

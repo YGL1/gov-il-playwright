@@ -8,10 +8,7 @@ import { LifeEvents } from './components/LifeEvents';
 import { PopularQuestions } from './components/PopularQuestions';
 import { he } from '../locale/he';
 
-/**
- * gov.il home page. It only composes the section components and owns the search box;
- * locators use roles / accessible names (checked against a saved copy of the live page).
- */
+/** gov.il home page: composes the section components and owns the search box. */
 export class HomePage {
   readonly header: HeaderComponent;
   readonly footer: FooterComponent;
