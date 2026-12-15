@@ -2,6 +2,7 @@ import { BrowserContext } from '@playwright/test';
 import { test, expect } from '../fixtures';
 import { openSharedHome, attachScreenshotOnFailure } from '../fixtures/sharedHome';
 import { HomePage } from '../pages/HomePage';
+import { he } from '../locale/he';
 
 // All tests share ONE page load (see fixtures/sharedHome.ts). Tests that click things restore the state.
 test.describe('gov.il home page - sections', () => {
@@ -43,7 +44,7 @@ test.describe('gov.il home page - sections', () => {
 
     await home.lifeEvents.toggle.click();
     await expect(home.lifeEvents.toggle).toHaveAttribute('aria-expanded', 'true');
-    await expect(home.lifeEvents.toggle).toHaveAccessibleName('הצג פחות');
+    await expect(home.lifeEvents.toggle).toHaveAccessibleName(he.home.lifeEventsShowLess);
     await expect.poll(() => home.lifeEvents.cards.count()).toBeGreaterThan(collapsed);
 
     // restore

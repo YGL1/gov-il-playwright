@@ -1,8 +1,9 @@
 import { test, expect } from '../fixtures';
+import { he } from '../locale/he';
 
 test.describe('gov.il - usability', () => {
   test('home page loads with title, header, search and footer', { tag: '@smoke' }, async ({ page, homePage }) => {
-    await expect(page).toHaveTitle(/gov|ממשלת|שירותים|ישראל/i);
+    await expect(page).toHaveTitle(he.homeTitle);
     await expect(page).toHaveURL(/gov\.il/);
     await expect(homePage.header.root).toBeVisible();
     await expect(homePage.searchInput).toBeVisible();
@@ -18,16 +19,16 @@ test.describe('gov.il - usability', () => {
 
   test('language menu offers English with the right link', async ({ homePage }) => {
     await homePage.header.languageButton.click();
-    await expect(homePage.header.languageLink('English')).toBeVisible();
-    await expect(homePage.header.languageLink('English')).toHaveAttribute('href', '/en/');
+    await expect(homePage.header.languageLink(he.header.english)).toBeVisible();
+    await expect(homePage.header.languageLink(he.header.english)).toHaveAttribute('href', '/en/');
   });
 
   test('search: a known term returns results', { tag: '@smoke' }, async ({ page, homePage, searchResults }) => {
-    await homePage.search('דרכון');
+    await homePage.search(he.search.knownTerm);
     await expect(page).toHaveURL(/Search\?query=/i);
     // Results are loaded asynchronously and can be slow.
     await expect(searchResults.summary).toBeVisible({ timeout: 30_000 });
-    await expect(searchResults.resultLinks(/דרכון/).first()).toBeVisible();
+    await expect(searchResults.resultLinks(he.search.knownTerm).first()).toBeVisible();
   });
 
   test('search: nonsense term does not crash the page', async ({ page, homePage, searchResults }) => {

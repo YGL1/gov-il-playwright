@@ -1,4 +1,5 @@
 import { Page, Locator } from '@playwright/test';
+import { he } from '../../locale/he';
 
 /** Site footer: link columns, social links and back-to-top. */
 export class FooterComponent {
@@ -15,7 +16,7 @@ export class FooterComponent {
     this.columnHeadings = this.root.getByRole('heading', { level: 5 });
     this.columnLinks = this.root.locator('ul[id^="supportLinks_"] a');
     this.socialLinks = this.root.locator('#networksList a');
-    this.backToTop = this.root.getByRole('button', { name: 'חזרה לראש הדף' });
+    this.backToTop = this.root.getByRole('button', { name: he.footer.backToTop });
     this.accessibilityStatement = this.root.locator('a[href*="accessibility"]');
   }
 }

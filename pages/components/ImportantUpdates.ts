@@ -1,4 +1,5 @@
 import { Page, Locator } from '@playwright/test';
+import { he } from '../../locale/he';
 
 /** "Important updates" promo cards. */
 export class ImportantUpdates {
@@ -7,7 +8,7 @@ export class ImportantUpdates {
   readonly cards: Locator;
 
   constructor(page: Page) {
-    this.heading = page.getByRole('heading', { name: 'עדכונים חשובים', level: 2 });
+    this.heading = page.getByRole('heading', { name: he.home.updatesHeading, level: 2 });
     // The cards live in the sibling block that follows the heading's wrapper.
     this.section = this.heading.locator('xpath=ancestor::div[2]/following-sibling::div[1]');
     this.cards = this.section.getByRole('link');

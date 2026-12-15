@@ -1,4 +1,5 @@
 import { Page, Locator } from '@playwright/test';
+import { he } from '../../locale/he';
 
 /** "News from government offices" carousel. */
 export class NewsCarousel {
@@ -10,12 +11,12 @@ export class NewsCarousel {
   readonly prevButton: Locator;
 
   constructor(page: Page) {
-    this.heading = page.getByRole('heading', { name: 'חדשות ממשרדי הממשלה', level: 2 });
+    this.heading = page.getByRole('heading', { name: he.home.newsHeading, level: 2 });
     this.root = page.locator('#news-gallery');
     this.cards = this.root.getByRole('listitem');
     this.links = this.cards.getByRole('link');
-    this.nextButton = this.root.getByRole('button', { name: 'הבא' });
-    this.prevButton = this.root.getByRole('button', { name: 'הקודם' });
+    this.nextButton = this.root.getByRole('button', { name: he.home.newsNext });
+    this.prevButton = this.root.getByRole('button', { name: he.home.newsPrev });
   }
 
   /** Indexes of the cards that are currently inside the carousel viewport. */

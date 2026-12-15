@@ -1,4 +1,5 @@
 import { test, expect } from '../fixtures';
+import { he } from '../locale/he';
 
 // The personal-area login ends in real identification (ID + SMS/OTP), so these tests
 // follow the flow up to the government identification page and stop there.
@@ -23,6 +24,6 @@ test.describe('gov.il - personal area login flow', () => {
     await loginPage.startIdentification();
     // Stop here: this is the real SSO page (ID / SMS / OTP). No credentials are submitted.
     await expect(page).toHaveURL(/login\.gov\.il/, { timeout: 30_000 });
-    await expect(page).toHaveTitle(/הזדהות/);
+    await expect(page).toHaveTitle(he.login.identificationTitle);
   });
 });

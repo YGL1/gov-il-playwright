@@ -7,6 +7,7 @@ import { ImportantUpdates } from './components/ImportantUpdates';
 import { LifeEvents } from './components/LifeEvents';
 import { PopularQuestions } from './components/PopularQuestions';
 import { ChatWidget } from './components/ChatWidget';
+import { he } from '../locale/he';
 
 /**
  * gov.il home page. It only composes the section components and owns the search box;
@@ -34,7 +35,7 @@ export class HomePage {
     this.popularQuestions = new PopularQuestions(page);
     this.chat = new ChatWidget(page);
     this.main = page.getByRole('main');
-    this.searchInput = page.getByRole('combobox', { name: 'שדה חיפוש' });
+    this.searchInput = page.getByRole('combobox', { name: he.home.searchBox });
   }
 
   async goto() {

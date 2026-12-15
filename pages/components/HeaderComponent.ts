@@ -1,4 +1,5 @@
 import { Page, Locator } from '@playwright/test';
+import { he } from '../../locale/he';
 
 /** Site header: logo, main menu, language switcher, call-center phone, personal-area entry. */
 export class HeaderComponent {
@@ -17,16 +18,16 @@ export class HeaderComponent {
 
   constructor(page: Page) {
     this.root = page.locator('header');
-    this.skipLink = this.root.getByRole('link', { name: 'דלג לתוכן האתר' });
-    this.logo = this.root.getByRole('link', { name: 'לדף הבית של Gov.il' });
+    this.skipLink = this.root.getByRole('link', { name: he.header.skipLink });
+    this.logo = this.root.getByRole('link', { name: he.header.logo });
     this.nav = this.root.getByRole('navigation');
-    this.servicesMenuButton = this.nav.getByRole('button', { name: 'שירותים' });
-    this.infoMenuButton = this.nav.getByRole('button', { name: 'מידע' });
-    this.officesLink = this.nav.getByRole('link', { name: 'משרדים וגופי ממשל' });
-    this.branchesLink = this.nav.getByRole('link', { name: 'קבלת קהל' });
-    this.languageButton = this.root.getByRole('button', { name: 'בחירת שפה' });
-    this.phoneLink = this.root.getByRole('link', { name: /מוקד מענה ממשלתי מרכזי/ });
-    this.loginLink = this.root.getByRole('link', { name: 'כניסה לאזור האישי הממשלתי' });
+    this.servicesMenuButton = this.nav.getByRole('button', { name: he.header.servicesMenu });
+    this.infoMenuButton = this.nav.getByRole('button', { name: he.header.infoMenu });
+    this.officesLink = this.nav.getByRole('link', { name: he.header.offices });
+    this.branchesLink = this.nav.getByRole('link', { name: he.header.branches });
+    this.languageButton = this.root.getByRole('button', { name: he.header.languageButton });
+    this.phoneLink = this.root.getByRole('link', { name: he.header.phone });
+    this.loginLink = this.root.getByRole('link', { name: he.header.login });
     this.links = this.root.getByRole('link');
   }
 

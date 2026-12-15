@@ -1,4 +1,5 @@
 import { Page, Locator } from '@playwright/test';
+import { he } from '../../locale/he';
 
 /** Floating government AI assistant. Tests only open/close it, never send messages. */
 export class ChatWidget {
@@ -8,9 +9,9 @@ export class ChatWidget {
   readonly input: Locator;
 
   constructor(page: Page) {
-    this.openButton = page.getByRole('button', { name: 'עוזר ה-AI הממשלתי' });
+    this.openButton = page.getByRole('button', { name: he.home.chatOpen });
     this.dialog = page.getByRole('dialog');
-    this.closeButton = this.dialog.getByRole('button', { name: /סגירת צ.אט/ });
+    this.closeButton = this.dialog.getByRole('button', { name: he.home.chatClose });
     this.input = this.dialog.getByRole('textbox');
   }
 }
