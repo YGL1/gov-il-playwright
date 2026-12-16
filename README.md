@@ -5,21 +5,22 @@ Home assignment: usability tests for gov.il and an automated flow into the perso
 ## Setup
 ```bash
 npm install
+npx playwright install ffmpeg   # needed for the failure videos
 ```
-Tests run in the locally installed **Google Chrome** (`channel: 'chrome'`), so no browser download is needed.
+Tests run in the locally installed **Google Chrome** (`channel: 'chrome'`), so no browser download is needed (only `ffmpeg`, for video recording).
 To use Playwright's bundled Chromium instead, run `npx playwright install chromium` and remove `channel` from `playwright.config.ts`.
 
 ## Run
 ```bash
 npx playwright test                   # headless (add --headed to watch the browser)
 npx playwright test --grep @smoke     # 5 quick tests
-npx playwright test --grep-invert @site-protected   # skip tests on pages that block automation (login flow, identification)
+npx playwright test --grep-invert @site-protected   # skip the login flow and identification tests (search can be blocked too)
 npx playwright test tests/footer.spec.ts
 npx playwright show-report            # HTML report (traces / screenshots / videos on failure)
 npm run typecheck
 ```
 
-## What is tested (30 tests)
+## What is tested (31 tests, 1 of them skipped)
 Per-test details: see [TEST_PLAN.md](TEST_PLAN.md).
 
 | File | Covers |
@@ -28,7 +29,7 @@ Per-test details: see [TEST_PLAN.md](TEST_PLAN.md).
 | `tests/home-sections.spec.ts` (7) | Hero search box and suggested questions, stats strip, life-events grid (show more / less), important updates, news carousel (content and next / previous) |
 | `tests/footer.spec.ts` (6) | Footer columns and links, `href` sanity, accessibility statement link, safe `target="_blank"` links, social links, back-to-top |
 | `tests/login.spec.ts` (2) | Login entry in the header; flow through the personal-area landing page to the government identification system |
-| `tests/identification.spec.ts` (7) | The identification page itself (login.gov.il), nothing submitted: ID + masked password fields, submit disabled while the form is empty, client-side ID validation, alternative methods (quick login, biometric ID, smart card), registration and forgot-password |
+| `tests/identification.spec.ts` (8, 1 skipped) | The identification page itself (login.gov.il), nothing submitted: ID + masked password fields, submit disabled while the form is empty, client-side ID validation, alternative methods (quick login, biometric ID, smart card), registration and forgot-password. The wrong-credentials test is written but skipped (`test.fixme`) |
 
 ## Structure
 | Path | What |
@@ -52,8 +53,8 @@ Per-test details: see [TEST_PLAN.md](TEST_PLAN.md).
 ## Known limitations
 - gov.il is a live third-party site: content and UI can change, so selectors may need updating.
 - **Bot protection**: gov.il blocks automated traffic after repeated runs and serves a "Sorry, you have been blocked" page or a CAPTCHA (it happened during development, headed and headless alike). A test that fails for this reason is tagged `blocked-by-site` in the report and prints a warning. Wait before re-running and prefer running one spec file at a time.
-- Successful login and wrong-credentials scenarios are intentionally not automated (real identity + OTP).
+- A successful login is intentionally not automated (real identity + OTP). The wrong-credentials test is skipped, because it would send fake values to the real login system.
 - The identification page remembers the user's preferred method: a browser that chose "quick login" before sees a different page (no ID / password fields). Playwright starts with a fresh browser profile and gets the default password page; the `identification` tests assume that.
 
 ## AI usage
-Written with Claude Code. Selectors were checked against the live site and against a saved copy of the home page's HTML.
+Written with Claude Code. Selectors were checked against the live site and against a saved copy of the home page's HTML. The exception is the ID-field validation tests, which could not be run yet because of the bot protection.

@@ -1,7 +1,7 @@
 # Test plan
 
-What each test is meant to verify (30 tests, 5 files). Multi-step tests also show their flow.
-Tests tagged `@site-protected` (the login flow and the identification page) are often blocked by gov.il's bot protection; run the rest with `npm run test:stable`. The ID-field validation tests in `identification.spec.ts` were written from the page's behavior but could not be run yet because of these blocks.
+What each test is meant to verify (31 tests in 5 files, 1 of them skipped). Multi-step tests also show their flow.
+Tests tagged `@site-protected` (the login flow and the identification page) are often blocked by gov.il's bot protection; run the rest with `npm run test:stable` (the two search tests are not tagged, but can be blocked too). The ID-field validation tests in `identification.spec.ts` were written from the page's behavior but could not be run yet because of these blocks.
 Content that changes over time (news, stat numbers, suggested questions, footer link lists) is checked by structure, never by exact text.
 
 ## `tests/usability.spec.ts` - general usability (8)
@@ -10,8 +10,8 @@ Content that changes over time (news, stat numbers, suggested questions, footer 
 | home page loads *(smoke)* | Title, URL, header, search box and footer are present |
 | navigation: government offices | Flow: home -> click "government offices" in the header. The offices page opens (`/departments`) and has a heading |
 | language menu | Opening the language menu offers English, linking to `/en/` |
-| search: known term *(smoke)* | Flow: search a common term. The URL becomes `/he/Search?query=<term>`, and the results page shows a "results found" summary and a link containing the term |
-| search: nonsense term | A term with no matches still navigates to the search page, the page renders normally |
+| search: known term *(smoke)* | Flow: search a common term. The URL contains `Search?query=`, and the results page shows a "results found" summary and a link containing the term |
+| search: nonsense term | A term with no matches still navigates to the search page and the header is shown |
 | suggested question | Flow: click the first suggested question. It either lands in the search box or opens the search results |
 | header links | The first visible header links are enabled and have a real `href` (not empty, not `#`) |
 | accessibility basics | `lang="he"`, `dir="rtl"`, the skip-to-content link and the `main` landmark exist |
@@ -24,7 +24,7 @@ Content that changes over time (news, stat numbers, suggested questions, footer 
 | life events: show more / less | Flow: click "show more" -> more cards, `aria-expanded` and the button name flip; click again -> back to the original state |
 | life events: cards | Every visible card has a title and a valid link |
 | important updates | The section heading is shown and every card has a title and a link |
-| news: cards | Each card has a date (`dd/mm/yy`), a title and a link |
+| news: cards | Each of the first 4 cards has a date (`dd/mm/yy`), a title and a link |
 | news: carousel | Flow: click next -> the visible cards change; click previous -> the original cards are back |
 
 ## `tests/footer.spec.ts` - footer (6)
@@ -33,7 +33,7 @@ Content that changes over time (news, stat numbers, suggested questions, footer 
 | titled columns | The footer has several columns with non-empty headings and links |
 | link hrefs | Every column link has text and a real `href` |
 | accessibility statement | The legally required accessibility statement is linked (found by URL, not text) |
-| new-tab links | Links that open a new tab carry `rel="noopener"` / `noreferrer` |
+| new-tab links | Links in the footer and life-events section that open a new tab carry `rel="noopener"` / `noreferrer` |
 | social links | Every social link has an accessible title. Links with an empty `href` are reported as a finding, not failed |
 | back to top | The back-to-top button exists |
 
@@ -45,7 +45,7 @@ Flow: `gov.il` -> `my.gov.il` -> `login.gov.il`. Nothing is typed anywhere.
 | login entry *(smoke)* | The header has a login link that points to `my.gov.il` |
 | login flow | Flow: click the login link -> the personal-area page opens with its heading and an enabled "identify and enter" button -> click it. The browser reaches `login.gov.il` and the page title is the identification system's. The test stops here |
 
-## `tests/identification.spec.ts` - identification page, look only (7)
+## `tests/identification.spec.ts` - identification page, look only (8, 1 skipped)
 The page (`login.gov.il`) is opened by the `identificationPage` fixture, directly by URL for each test, with long timeouts because it is slow (the login flow itself is covered above). Fields are typed into for validation only; nothing is submitted.
 
 | Test | Verifies |
