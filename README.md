@@ -36,8 +36,7 @@ Per-test details: see [TEST_PLAN.md](TEST_PLAN.md).
 | `pages/HomePage.ts` | Home page: composes the components below and owns the search box |
 | `pages/components/` | One class per home page section: header, footer, stats, news carousel, important updates, life events, suggested questions |
 | `pages/SearchResultsPage.ts`, `pages/LoginPage.ts`, `pages/IdentificationPage.ts` | Search results, the personal-area landing page and the identification page |
-| `fixtures/index.ts` | Custom Playwright fixtures (`homePage`, `loginPage`, `searchResults`) and a `page` override that flags site-side blocking |
-| `fixtures/sharedPage.ts` | One shared context and page for the identification spec (see decisions below) |
+| `fixtures/index.ts` | Custom Playwright fixtures (`homePage`, `loginPage`, `identificationPage`, `searchResults`) and a `page` override that flags site-side blocking |
 | `fixtures/blocked.ts` | Detects gov.il's block page / CAPTCHA |
 | `locale/he.ts` | Every Hebrew UI text the tests rely on, in one place |
 
@@ -47,7 +46,7 @@ Per-test details: see [TEST_PLAN.md](TEST_PLAN.md).
 - **Role / accessible-name locators** (`getByRole`, ids where the site provides stable ones) instead of CSS classes.
 - **No hard-coded dynamic content**: news titles, stat numbers, suggested questions and footer link lists are checked by structure (exists, non-empty, positive number, valid `href`), never by exact text. UI labels the tests need are kept in `locale/he.ts`.
 - **Login: never submit.** The flow is `gov.il` -> `my.gov.il` -> `login.gov.il`. A real login needs a real identity (ID, password / SMS / OTP), so the tests follow the flow, then inspect the identification page (fields, disabled submit on an empty form, alternative methods) with long timeouts, because that page is slow. Fake values are typed only to check client-side validation, and are never submitted.
-- **Gentle with a live third-party site**: 1 worker. Most specs get a fresh page per test. Only the identification spec shares one page load (`fixtures/sharedPage.ts`), opened directly by URL because the page is slow; its tests submit nothing.
+- **Gentle with a live third-party site**: 1 worker. Every test gets a fresh page. The identification page is opened directly by URL, once per test, because isolation and one consistent fixture pattern were preferred over fewer page loads; its tests submit nothing.
 - **No CI for the browser tests**: GitHub runners are data-centre IPs outside Israel and gov.il blocks them, so the workflow only runs `npm run typecheck`.
 
 ## Known limitations

@@ -1,5 +1,6 @@
 import { test as base, expect } from '@playwright/test';
 import { HomePage } from '../pages/HomePage';
+import { IdentificationPage } from '../pages/IdentificationPage';
 import { LoginPage } from '../pages/LoginPage';
 import { SearchResultsPage } from '../pages/SearchResultsPage';
 import { annotateIfBlocked } from './blocked';
@@ -8,6 +9,8 @@ type Pages = {
   /** Home page, already opened. */
   homePage: HomePage;
   loginPage: LoginPage;
+  /** Identification page (login.gov.il), already opened. */
+  identificationPage: IdentificationPage;
   searchResults: SearchResultsPage;
 };
 
@@ -25,6 +28,12 @@ export const test = base.extend<Pages>({
   },
   loginPage: async ({ page }, use) => {
     await use(new LoginPage(page));
+  },
+  identificationPage: async ({ page }, use) => {
+    const ident = new IdentificationPage(page);
+    await ident.goto();
+    await expect(ident.heading).toBeVisible({ timeout: 90_000 }); // slow page
+    await use(ident);
   },
   searchResults: async ({ page }, use) => {
     await use(new SearchResultsPage(page));

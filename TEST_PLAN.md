@@ -46,7 +46,7 @@ Flow: `gov.il` -> `my.gov.il` -> `login.gov.il`. Nothing is typed anywhere.
 | login flow | Flow: click the login link -> the personal-area page opens with its heading and an enabled "identify and enter" button -> click it. The browser reaches `login.gov.il` and the page title is the identification system's. The test stops here |
 
 ## `tests/identification.spec.ts` - identification page, look only (7)
-The page (`login.gov.il`) is opened once per file, directly by URL, with long timeouts because it is slow (the login flow itself is covered above). Fields are typed into for validation only; nothing is submitted.
+The page (`login.gov.il`) is opened by the `identificationPage` fixture, directly by URL for each test, with long timeouts because it is slow (the login flow itself is covered above). Fields are typed into for validation only; nothing is submitted.
 
 | Test | Verifies |
 |---|---|
