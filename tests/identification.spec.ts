@@ -1,7 +1,7 @@
 import { BrowserContext } from '@playwright/test';
 import { test, expect } from '../fixtures';
-import { openSharedPage, attachScreenshotOnFailure } from '../fixtures/sharedPage';
-import { throwIfBlocked } from '../fixtures/blocked';
+import { openSharedPage } from '../fixtures/sharedPage';
+import { annotateIfBlocked, throwIfBlocked } from '../fixtures/blocked';
 import { IdentificationPage } from '../pages/IdentificationPage';
 
 // Opened directly by URL (the login flow itself is covered in login.spec.ts), once per file, because the page is slow.
@@ -23,7 +23,8 @@ test.describe('login.gov.il - identification page (look only)', { tag: '@site-pr
       throw error;
     }
   });
-  test.afterEach(async ({}, testInfo) => attachScreenshotOnFailure(ident.page, testInfo));
+  // The `page` fixture override doesn't cover the shared page, so check for a block here.
+  test.afterEach(async ({}, testInfo) => annotateIfBlocked(ident.page, testInfo));
   test.afterAll(async () => context?.close());
 
   test('password login form: ID and password fields, submit starts disabled', { tag: '@smoke' }, async () => {
@@ -85,7 +86,8 @@ test.describe('login.gov.il - identification page (look only)', { tag: '@site-pr
     await expect(ident.forgotPassword).toBeVisible();
   });
 
-  test('wrong credentials: fake ID and password show an error', async () => {
+  // Skipped: it sends fake values to the real login system.
+  test.fixme('wrong credentials: fake ID and password show an error', async () => {
     await ident.idInput.fill('000000000');
     await ident.passwordInput.fill('fake-password');
     await ident.submitButton.click();

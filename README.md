@@ -12,14 +12,14 @@ To use Playwright's bundled Chromium instead, run `npx playwright install chromi
 ## Run
 ```bash
 npx playwright test                   # headless (add --headed to watch the browser)
-npx playwright test --grep @smoke     # 4 quick tests
+npx playwright test --grep @smoke     # 5 quick tests
 npx playwright test --grep-invert @site-protected   # skip tests on pages that block automation (login flow, identification)
 npx playwright test tests/footer.spec.ts
 npx playwright show-report            # HTML report (traces / screenshots / videos on failure)
 npm run typecheck
 ```
 
-## What is tested (26 tests)
+## What is tested (30 tests)
 Per-test details: see [TEST_PLAN.md](TEST_PLAN.md).
 
 | File | Covers |
@@ -28,7 +28,7 @@ Per-test details: see [TEST_PLAN.md](TEST_PLAN.md).
 | `tests/home-sections.spec.ts` (7) | Hero search box and suggested questions, stats strip, life-events grid (show more / less), important updates, news carousel (content and next / previous) |
 | `tests/footer.spec.ts` (6) | Footer columns and links, `href` sanity, accessibility statement link, safe `target="_blank"` links, social links, back-to-top |
 | `tests/login.spec.ts` (2) | Login entry in the header; flow through the personal-area landing page to the government identification system |
-| `tests/identification.spec.ts` (3) | The identification page itself (login.gov.il), look only: ID + masked password fields, submit disabled while the form is empty, alternative methods (quick login, biometric ID, smart card), registration and forgot-password |
+| `tests/identification.spec.ts` (7) | The identification page itself (login.gov.il), nothing submitted: ID + masked password fields, submit disabled while the form is empty, client-side ID validation, alternative methods (quick login, biometric ID, smart card), registration and forgot-password |
 
 ## Structure
 | Path | What |
@@ -46,7 +46,7 @@ Per-test details: see [TEST_PLAN.md](TEST_PLAN.md).
 - **Fixtures** give each test a ready page object (dependency injection) instead of repeating `beforeEach` set-up.
 - **Role / accessible-name locators** (`getByRole`, ids where the site provides stable ones) instead of CSS classes.
 - **No hard-coded dynamic content**: news titles, stat numbers, suggested questions and footer link lists are checked by structure (exists, non-empty, positive number, valid `href`), never by exact text. UI labels the tests need are kept in `locale/he.ts`.
-- **Login: look, never type.** The flow is `gov.il` -> `my.gov.il` -> `login.gov.il`. A real login needs a real identity (ID, password / SMS / OTP), so the tests follow the flow, then inspect the identification page (fields, disabled submit on an empty form, alternative methods) with long timeouts, because that page is slow. No credentials are typed anywhere, even fake ones.
+- **Login: never submit.** The flow is `gov.il` -> `my.gov.il` -> `login.gov.il`. A real login needs a real identity (ID, password / SMS / OTP), so the tests follow the flow, then inspect the identification page (fields, disabled submit on an empty form, alternative methods) with long timeouts, because that page is slow. Fake values are typed only to check client-side validation, and are never submitted.
 - **Gentle with a live third-party site**: 1 worker. Most specs get a fresh page per test. Only the identification spec shares one page load (`fixtures/sharedPage.ts`), opened directly by URL because the page is slow; its tests submit nothing.
 - **No CI for the browser tests**: GitHub runners are data-centre IPs outside Israel and gov.il blocks them, so the workflow only runs `npm run typecheck`.
 

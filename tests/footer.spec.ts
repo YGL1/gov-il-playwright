@@ -12,6 +12,7 @@ test.describe('gov.il home page - footer', () => {
   });
 
   test('every column link has text and a real href', async ({ homePage: home }) => {
+    await expect(home.footer.columnLinks.first()).toBeAttached({ timeout: 30_000 }); // fails if none; all() alone would pass
     for (const link of await home.footer.columnLinks.all()) {
       const href = (await link.getAttribute('href'))?.trim();
       const name = (await link.innerText()).trim();
@@ -25,6 +26,7 @@ test.describe('gov.il home page - footer', () => {
   });
 
   test('links that open a new tab are safe (noopener / noreferrer)', async ({ homePage: home }) => {
+    await expect(home.footer.columnLinks.first()).toBeAttached({ timeout: 30_000 }); // footer renders late
     const external = home.newTabLinks;
     expect(await external.count()).toBeGreaterThan(0);
     for (const link of await external.all()) {

@@ -52,6 +52,7 @@ test.describe('gov.il - usability', () => {
     await expect(links.first()).toBeVisible(); // renders late (count() doesn't wait)
     const count = await links.count();
     expect(count, 'header should contain links').toBeGreaterThan(0);
+    let checked = 0;
     for (let i = 0; i < Math.min(count, 10); i++) {
       const link = links.nth(i);
       if (!(await link.isVisible())) continue; // skip hidden mobile-menu items
@@ -59,7 +60,9 @@ test.describe('gov.il - usability', () => {
       const href = await link.getAttribute('href');
       expect(href, `link #${i} should have an href`).toBeTruthy();
       expect(href).not.toBe('#');
+      checked++;
     }
+    expect(checked, 'at least one visible header link was checked').toBeGreaterThan(0);
   });
 
   test('accessibility basics: lang, rtl, skip link and main landmark', async ({ page, homePage }) => {
